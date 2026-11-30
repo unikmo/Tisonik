@@ -69,6 +69,12 @@ SITE_URL=https://tisonik.com npm run seo:generate
 npm run build
 ```
 
+## Deployment models
+
+- Embedded cruise module: integrates with the operator app and ship-local services; operator controls identity and operational records, and Tisonik cloud receives only allowed aggregate reports and non-identifying health totals.
+- Standalone guest page: a hotel or ship fallback accessed through UNIKMO guest cards or an authenticated operator session; Tisonik processes stay records on the operator's behalf. This is not the aggregate-only cruise architecture.
+- Resort experience: the standalone guest page configured for property feedback, service recovery and discovery; the operator retains booking and fulfilment.
+
 ## Final passenger interaction model
 
 Discovery is intentionally scoped. There is no browse-all-passengers screen.
@@ -78,6 +84,8 @@ A verified passenger can find an opted-in same-sailing passenger through:
 1. **Nearby** — coarse proximity supplied by the native cruise-line app/SDK; never a live map or exact distance.
 2. **Shared activity** — both passengers attended the same verified onboard activity/context.
 3. **Shared interests** — passengers voluntarily expose selected cruise-relevant interests such as food, shopping, fitness, wellness or excursion types.
+
+Nearby discovery uses visual human selection, not automated face matching. Separately, Anonymous Vibes may use operator-side adult passenger face matching where approved and enabled, subject to the operator's enrolment, opt-out and privacy requirements; Tisonik cloud receives no biometric inputs.
 
 First contact is a **predefined positive affirmation only**. The receiver can acknowledge or ignore it. Only after acknowledgement can the sender propose a predefined **public onboard venue/activity** such as coffee, a bar, restaurant, game, spa/wellness, shopping, fitness, a show or excursion. Cabins/staterooms are never offered.
 
@@ -102,7 +110,7 @@ If the ship exposes onboard APIs/LAN, events can synchronize locally without pub
 
 ## Crew recognition
 
-- Badge-photo identification, not facial recognition.
+- Crew identification uses operator-side face matching against the crew roster where approved and enabled, with the visible name badge as a supporting check. Tisonik cloud receives no capture image, biometric template, candidate list or match score. An operator-issued QR/NFC or staff-assisted non-biometric fallback is required.
 - One passenger may recognize the same crew member once per sailing-local day.
 - Up to two predefined positive reasons per recognition event.
 - Crew summary shows sailing number, dates, total recognitions, unique recognizing guests and recognition consistency across sailing days.
