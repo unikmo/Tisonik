@@ -1,10 +1,10 @@
-# CruiseConnect — Cruise-App + Offline-First Integration Contract
+# Tisonik — Cruise-App + Offline-First Integration Contract
 
 The repository contains a front-end demonstration contract. It is not an authentication backend or production proximity implementation.
 
 ## Design objective
 
-Cruise Connection should continue to provide its core onboard experience when a passenger has **no public internet connection**.
+Tisonik should continue to provide its core onboard experience when a passenger has **no public internet connection**.
 
 The production system should distinguish:
 
@@ -16,8 +16,8 @@ The passenger should not have to understand which transport is currently being u
 
 ## Production launch route
 
-1. Cruise-line app pre-bundles/pre-caches the Cruise Connection shell during install/pre-sailing sync, or makes it available from the ship-local network.
-2. Cruise-line app opens Cruise Connection.
+1. Cruise-line app pre-bundles/pre-caches the Tisonik shell during install/pre-sailing sync, or makes it available from the ship-local network.
+2. Cruise-line app opens Tisonik.
 3. Host obtains/refreshes a short-lived signed sailing entitlement while it has trusted backend connectivity.
 4. The operator validates the entitlement and binds it to the guest and sailing inside its own identity environment.
 5. The host app can retain an approved offline entitlement for the active sailing.
@@ -39,7 +39,7 @@ Recommended characteristics:
 - coarse "nearby" presentation rather than exact distance
 - no live passenger map
 - no cabin/stateroom exposure
-- operator-side face matching against the cruise line's crew roster, using the visible badge name as a supporting check; approved QR/NFC/manual fallback where needed
+- visual human selection of nearby profiles; no automated facial matching in nearby discovery (crew recognition and Anonymous Vibes have separate operator-side identity workflows)
 - minors excluded by default
 - native platform permissions respected
 
@@ -47,13 +47,19 @@ The host should resolve a rotating proximity identifier to a limited passenger d
 
 The operator edge must enforce passenger-to-passenger limits against authenticated sailing-local identity: no more than five Anonymous Vibes sent per passenger per sailing-local day and no more than one VConnect request per passenger per sailing-local day. A sixth vibe attempt is rejected and the sender remains paused until the next sailing day. VConnect accepts only configured request, public-venue/activity and time option identifiers. A requester-facing status is emitted only after the recipient accepts; declines, ignores, blocks and reports are not disclosed to the requester.
 
+## Anonymous Vibes identity boundary
+
+Anonymous Vibes is distinct from nearby discovery. Where approved and enabled, the operator may match a capture to an eligible, opted-in adult passenger within its own identity environment. Minors and opted-out passengers must be excluded. No capture, biometric template, candidate list or match score is sent to Tisonik cloud. The operator must establish the applicable legal basis, notices and controls before activation.
+
 ## Crew identity boundary
 
 Crew face matching belongs in the cruise line's identity zone—not Tisonik cloud. The in-app capture must show the crew member's face and visible name badge; badge text alone is not used to resolve identity. The capture image and biometric template may be processed on-device, ship-local or in the operator's own service. The host returns the selected internal crew record to its own recognition workflow; the Tisonik bridge receives no image, template, candidate list or match score. A non-biometric operator-issued QR/NFC or staff-assisted manual route remains required for deployments where biometric processing is not approved or a match is uncertain.
 
-## Tisonik cloud boundary
+## Tisonik cloud boundary (embedded cruise module)
 
 Tisonik cloud receives only the allow-listed aggregate report and non-identifying operational health totals: uptime, latency buckets, sync success/failure counts, deployed version and error counts. It does not receive passenger/crew source events, device IDs, randomized person IDs, biometric data or exact event timestamps.
+
+The standalone hotel/ship guest page is a separate deployment with stay-level records processed on the operator's behalf; see `hotel-stays-go-live.md`. The aggregate-only claim above applies to the embedded cruise module, not that guest page.
 
 ## Demo bridge events
 
@@ -97,7 +103,7 @@ Urgent service-recovery requests should prefer the ship-local operational path w
 
 ## Data minimization
 
-Cruise Connection should not require a cabin number, raw reservation locator, passenger phone number or full date of birth for core passenger interaction.
+Tisonik should not require a cabin number, raw reservation locator, passenger phone number or full date of birth for core passenger interaction.
 
 Minimum useful context:
 
@@ -111,7 +117,7 @@ Minimum useful context:
 
 ## Commerce handoff
 
-Cruise Connection can create the intent/recommendation context, but the host cruise app should retain:
+Tisonik can create the intent/recommendation context, but the host cruise app should retain:
 
 - inventory
 - availability
