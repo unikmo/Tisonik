@@ -1,0 +1,46 @@
+# Apache equivalent of the former vercel.json (redirects + security headers).
+DirectoryIndex index.html
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# www -> apex
+RewriteCond %{HTTP_HOST} ^www\.tisonik\.com$ [NC]
+RewriteRule ^(.*)$ https://tisonik.com/$1 [R=301,L]
+
+# Old resort URLs
+RewriteRule ^all-inclusive-resorts/?$ /hotels/ [R=301,L]
+RewriteRule ^all-inclusive-resorts/(.+)$ /hotels/$1 [R=301,L]
+
+# Trailing-slash canonical pages
+RewriteRule ^(hotels|resort-live-demo|resort-pilot|resort-guest-engagement-software|hotel-service-recovery-software|resort-upselling-software|hotel-ancillary-revenue-software|resort-experience-discovery|hotel-guest-rating-software)$ /$1/ [R=301,L]
+</IfModule>
+
+<IfModule mod_headers.c>
+Header always set X-Content-Type-Options "nosniff"
+Header always set Strict-Transport-Security "max-age=31536000"
+Header always set Referrer-Policy "strict-origin-when-cross-origin"
+Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+Header always set X-Frame-Options "DENY"
+Header always set Content-Security-Policy "frame-ancestors 'none'"
+
+<If "%{REQUEST_URI} =~ m#^/portal/#">
+Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
+Header always set Cache-Control "no-store"
+Header always set Content-Security-Policy "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+</If>
+<If "%{REQUEST_URI} =~ m#^/sandbox/#">
+Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
+Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+</If>
+<If "%{REQUEST_URI} =~ m#^/stay/#">
+Header always set Content-Security-Policy "frame-src https://www.youtube-nocookie.com https://player.vimeo.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'"
+Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
+Header always set Cache-Control "no-store"
+Header always set Referrer-Policy "no-referrer"
+</If>
+<If "%{REQUEST_URI} =~ m#^/product-app(/|$)#">
+Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex"
+</If>
+</IfModule>
