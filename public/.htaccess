@@ -44,3 +44,8 @@ Header always set Referrer-Policy "no-referrer"
 Header always set X-Robots-Tag "noindex, nofollow, noarchive, nosnippet, noimageindex"
 </If>
 </IfModule>
+
+# Deploy tool bookkeeping must never be public.
+<FilesMatch "^\.ftp-deploy-sync-state\.json$">
+Require all denied
+</FilesMatch>
