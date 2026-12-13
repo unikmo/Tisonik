@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily Tisonik enquiry notifications at 08:00 UTC
+
+[Timer]
+# Same schedule as vercel.json: 0 8 * * * (UTC).
+OnCalendar=*-*-* 08:00:00 UTC
+AccuracySec=1s
+Persistent=true
+Unit=tisonik-enquiry-notifications.service
+
+[Install]
+WantedBy=timers.target
