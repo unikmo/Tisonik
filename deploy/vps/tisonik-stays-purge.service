@@ -1,0 +1,12 @@
+[Unit]
+Description=Trigger Tisonik hotel-stay purge
+After=network-online.target tisonik-api.service
+Wants=tisonik-api.service
+
+[Service]
+Type=oneshot
+User=tisonik
+Group=tisonik
+EnvironmentFile=/etc/tisonik/api.env
+# GET /api/cron/stays-purge expects Authorization: Bearer $CRON_SECRET (vercel.json, 03:30 UTC).
+ExecStart=/usr/bin/curl --fail-with-body --silent --show-error --max-time 120 --header "Authorization: Bearer ${CRON_SECRET}" http://127.0.0.1:13185/api/cron/stays-purge

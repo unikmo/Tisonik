@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily Tisonik hotel-stay purge at 03:30 UTC
+
+[Timer]
+# Same schedule as vercel.json: 30 3 * * * (UTC).
+OnCalendar=*-*-* 03:30:00 UTC
+AccuracySec=1s
+Persistent=true
+Unit=tisonik-stays-purge.service
+
+[Install]
+WantedBy=timers.target

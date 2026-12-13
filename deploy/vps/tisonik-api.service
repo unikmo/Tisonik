@@ -1,0 +1,26 @@
+[Unit]
+Description=Tisonik API server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Create once: useradd --system --home /var/www/tisonik --shell /usr/sbin/nologin tisonik
+User=tisonik
+Group=tisonik
+WorkingDirectory=/var/www/tisonik
+# Secrets live only on the VPS. Copy deploy/vps/api.env.example to this path (mode 0640).
+EnvironmentFile=/etc/tisonik/api.env
+Environment=NODE_ENV=production
+# EnvironmentFile overrides Environment=, so ExecStart forces the loopback bind.
+# Requires Node.js 22 or newer on PATH as /usr/bin/node.
+ExecStart=/bin/sh -c 'export HOST=127.0.0.1 PORT=13185; exec /usr/bin/node /var/www/tisonik/server/api-server.mjs'
+Restart=on-failure
+RestartSec=2
+StartLimitIntervalSec=60
+StartLimitBurst=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
