@@ -5,6 +5,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import {
   bindAddress,
+  buildQuery,
   compileRoute,
   createApiServer,
   loadApiRoutes,
@@ -47,6 +48,11 @@ assert.equal(matchPath(sorted, '/api/docs/a/b')?.params.slug, 'a/b')
 assert.equal(matchPath(sorted, '/api/files'), null)
 assert.equal(redactForLog('Bearer super-secret-token failed'), 'Bearer [redacted] failed')
 assert.doesNotMatch(redactForLog('eyJhbGciOiJIUzI1NiJ9.payload.signature'), /payload/)
+const guarded = buildQuery(new URL('/api?note=hi&__proto__=polluted&constructor=nope&prototype=nope', 'http://127.0.0.1'), { id: 'abc' })
+assert.equal(guarded.note, 'hi')
+assert.equal(guarded.id, 'abc')
+assert.equal(guarded.constructor, undefined)
+assert.equal(Object.prototype.polluted, undefined)
 assert.equal(bindAddress({}).port, 13185)
 assert.equal(bindAddress({ HOST: '0.0.0.0' }).host, '0.0.0.0')
 assert.equal(bindAddress({ PORT: '0' }).port, 0)
@@ -73,9 +79,10 @@ await new Promise((resolve, reject) => {
 })
 try {
   const probePort = probe.server.address().port
-  const echoed = await call(probePort, 'POST', '/api/shim-echo?note=hi&note=there', 'hello')
+  const echoed = await call(probePort, 'POST', '/api/shim-echo?note=hi&note=there&__proto__=polluted', 'hello')
   assert.equal(echoed.status, 201)
   assert.deepEqual(echoed.json, { note: ['hi', 'there'], length: 5, echoed: 'hello' })
+  assert.equal(Object.prototype.polluted, undefined)
   const logged = []
   const original = console.error
   console.error = (...args) => logged.push(args.map(String).join(' '))

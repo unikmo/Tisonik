@@ -9,6 +9,7 @@ export const defaultApiRoot = path.resolve(serverDir, '../api')
 
 const PARAM = /^\[(\.\.\.)?([A-Za-z0-9_]+)\]$/
 const OPTIONAL = /^\[\[\.\.\.([A-Za-z0-9_]+)\]\]$/
+const SAFE_QUERY_KEY = /^[A-Za-z0-9_]{1,64}$/
 const BLOCKED_QUERY_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
 
 export async function discoverApiFiles(apiRoot) {
@@ -91,10 +92,10 @@ export function matchPath(routes, pathname) {
 }
 
 export function buildQuery(url, params = {}) {
-  const query = {}
-  for (const [key, value] of Object.entries(params)) assignQuery(query, key, value)
-  for (const [key, value] of url.searchParams) assignQuery(query, key, value)
-  return query
+  const store = new Map()
+  for (const [key, value] of Object.entries(params)) rememberQuery(store, key, value)
+  for (const [key, value] of url.searchParams) rememberQuery(store, key, value)
+  return queryView(store)
 }
 
 export function redactForLog(value) {
@@ -208,14 +209,35 @@ function matchSegments(segments, parts) {
   return index === parts.length ? params : null
 }
 
-function assignQuery(query, key, value) {
-  if (BLOCKED_QUERY_KEYS.has(key)) return
-  if (Object.prototype.hasOwnProperty.call(query, key)) {
-    const current = query[key]
-    query[key] = Array.isArray(current) ? [...current, value] : [current, value]
-  } else {
-    query[key] = value
+function rememberQuery(store, key, value) {
+  if (typeof key !== 'string' || BLOCKED_QUERY_KEYS.has(key) || !SAFE_QUERY_KEY.test(key)) return
+  if (!store.has(key)) {
+    store.set(key, value)
+    return
   }
+  const current = store.get(key)
+  store.set(key, Array.isArray(current) ? [...current, value] : [current, value])
+}
+
+function queryView(store) {
+  return new Proxy(Object.create(null), {
+    get(_target, prop) {
+      return typeof prop === 'string' && store.has(prop) ? store.get(prop) : undefined
+    },
+    has(_target, prop) {
+      return typeof prop === 'string' && store.has(prop)
+    },
+    ownKeys() {
+      return [...store.keys()]
+    },
+    getOwnPropertyDescriptor(_target, prop) {
+      if (typeof prop !== 'string' || !store.has(prop)) return undefined
+      return { configurable: true, enumerable: true, writable: false, value: store.get(prop) }
+    },
+    set() {
+      return false
+    },
+  })
 }
 
 function parseRequestUrl(raw) {
