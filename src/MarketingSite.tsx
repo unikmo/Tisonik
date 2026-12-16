@@ -158,7 +158,7 @@ const Header = ({ page }: { page: PageKey }) => (
 
 const Footer = ({ cruiseOnly = false }: { cruiseOnly?: boolean }) => (
   <footer className="site-footer">
-    <div><strong>TISONIK</strong><span>A product of TSquare Ventures LLC</span></div>
+    <div><strong>TISONIK</strong></div>
     <p>Guest experience activation for {cruiseOnly ? "cruise lines" : "cruise lines and premium hotels & resorts"}: service recovery, recognition, engagement, discovery and ancillary revenue.</p>
     <nav className="footer-links" aria-label="Footer navigation"><a href="/">Cruise Lines</a><a href="/hotels/">Hotels &amp; Resorts</a><a href={contactHref}>Contact</a><a href="/imprint/">Imprint</a><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/cookies/">Cookies</a></nav>
   </footer>
@@ -345,11 +345,11 @@ const PilotContactForm = ({ mode = 'pilot' }: { mode?: 'pilot' | 'contact' }) =>
   }
   const isGeneral = mode === 'contact'
   return <section id="contact" className="contact-form-section" aria-labelledby="pilot-contact-title">
-    <div className="contact-form-copy"><p className="eyebrow">{isGeneral ? 'CONTACT TISONIK' : 'REQUEST A PILOT'}</p><h1 id="pilot-contact-title">{isGeneral ? 'Tell us what you need.' : 'Plan a complete one-ship Tisonik pilot.'}</h1><p>{isGeneral ? 'Use the secure form for product, partnership, privacy or enterprise enquiries. We’ll respond directly to the work email you provide.' : 'You have seen the product. Tell us about your existing app, target ship and timing, and we’ll respond personally about a complete one-ship pilot.'}</p><div className="contact-confidence"><span>Secure contact form</span><span>Direct response from TSquare Ventures LLC</span><span>No mailing list</span></div></div>
+    <div className="contact-form-copy"><p className="eyebrow">{isGeneral ? 'CONTACT TISONIK' : 'REQUEST A PILOT'}</p><h1 id="pilot-contact-title">{isGeneral ? 'Tell us what you need.' : 'Plan a complete one-ship Tisonik pilot.'}</h1><p>{isGeneral ? 'Use the secure form for product, partnership, privacy or enterprise enquiries. We’ll respond directly to the work email you provide.' : 'You have seen the product. Tell us about your existing app, target ship and timing, and we’ll respond personally about a complete one-ship pilot.'}</p><p>You can also email <a href="mailto:hello@tisonik.com">hello@tisonik.com</a>.</p><div className="contact-confidence"><span>Secure contact form</span><span>Direct response from TSquare Ventures LLC</span><span>No mailing list</span></div></div>
     {status === 'sent'
       ? <div className="pilot-contact-form" role="status" aria-live="polite"><p className="form-success">Thank you. Your Tisonik enquiry is safely recorded. We’ll reply personally.</p></div>
       : <form className="pilot-contact-form" onSubmit={submitEnquiry}>
-      {status === 'error' && <p className="form-error" role="alert">{errorMessage || 'The secure form is temporarily unavailable. Please try again later.'}</p>}
+      {status === 'error' && <p className="form-error" role="alert">{errorMessage || 'The secure form is temporarily unavailable.'} You can email <a href="mailto:hello@tisonik.com">hello@tisonik.com</a> instead.</p>}
       <label>Work email<input required name="email" type="email" autoComplete="email" placeholder="name@cruiseline.com" /></label>
       <div className="contact-form-row"><label>Name<input required name="name" autoComplete="name" placeholder="Your name" /></label><label>Role<input name="role" autoComplete="organization-title" placeholder="Guest Experience, Digital…" /></label></div>
       <label>{isGeneral ? 'Company or organisation' : 'Cruise line or company'}<input required name="company" autoComplete="organization" placeholder="Organisation" /></label>

@@ -57,7 +57,7 @@ const Header = ({ compact = false }: { compact?: boolean }) => (
 
 const Footer = () => (
   <footer className="site-footer resort-footer">
-    <div><strong>TISONIK</strong><span>A product of TSquare Ventures LLC</span></div>
+    <div><strong>TISONIK</strong></div>
     <p>Guest experience activation for premium hotels and resorts: discovery, ancillary revenue, in-stay ratings, service recovery and staff recognition.</p>
     <nav className="footer-links" aria-label="Footer navigation">
       <a href="/hotels/">Resorts</a>
@@ -476,7 +476,7 @@ const ResortPilotForm = () => {
     <button className="resort-primary-button" type="submit" disabled={status === 'sending'}>
       {status === 'sending' ? 'Sending…' : <>Request a live demo or pilot <Arrow /></>}
     </button>
-    {status === 'error' && <p className="resort-form-status">The form could not be sent. Please try again later.</p>}
+    {status === 'error' && <p className="resort-form-status" role="alert">The form could not be sent. Please email <a href="mailto:hello@tisonik.com">hello@tisonik.com</a> instead.</p>}
   </form>
 }
 
