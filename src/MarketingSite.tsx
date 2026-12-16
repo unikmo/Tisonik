@@ -158,7 +158,7 @@ const Header = ({ page }: { page: PageKey }) => (
 
 const Footer = ({ cruiseOnly = false }: { cruiseOnly?: boolean }) => (
   <footer className="site-footer">
-    <div><strong>TISONIK</strong><span>A product of PlanetHike OÜ</span></div>
+    <div><strong>TISONIK</strong></div>
     <p>Guest experience activation for {cruiseOnly ? "cruise lines" : "cruise lines and premium hotels & resorts"}: service recovery, recognition, engagement, discovery and ancillary revenue.</p>
     <nav className="footer-links" aria-label="Footer navigation"><a href="/">Cruise Lines</a><a href="/hotels/">Hotels &amp; Resorts</a><a href={contactHref}>Contact</a><a href="/imprint/">Imprint</a><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/cookies/">Cookies</a></nav>
   </footer>

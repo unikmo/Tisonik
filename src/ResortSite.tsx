@@ -57,7 +57,7 @@ const Header = ({ compact = false }: { compact?: boolean }) => (
 
 const Footer = () => (
   <footer className="site-footer resort-footer">
-    <div><strong>TISONIK</strong><span>A product of PlanetHike OÜ</span></div>
+    <div><strong>TISONIK</strong></div>
     <p>Guest experience activation for premium hotels and resorts: discovery, ancillary revenue, in-stay ratings, service recovery and staff recognition.</p>
     <nav className="footer-links" aria-label="Footer navigation">
       <a href="/hotels/">Resorts</a>
