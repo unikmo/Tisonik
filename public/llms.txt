@@ -1,6 +1,6 @@
 # Tisonik
 
-Tisonik is a product of TSquare Ventures LLC for guest-experience activation in cruise lines and premium hotels and resorts.
+Tisonik is a product of PlanetHike OÜ for guest-experience activation in cruise lines and premium hotels and resorts.
 
 ## What Tisonik is
 Tisonik is designed as a white-label guest-experience interaction layer that fits inside an operator's existing digital journey rather than replacing the operator's core app, PMS, booking or commerce stack.
@@ -48,7 +48,7 @@ For premium hotels and resorts, Tisonik focuses on experience discovery and part
 - https://tisonik.com/pilot/ — cruise pilot framework
 
 ## Brand
-Tisonik is the public product/project brand. It is a product of TSquare Ventures LLC.
+Tisonik is the public product/project brand. It is a product of PlanetHike OÜ.
 
 ## Contact
 Resort live-demo and pilot enquiries: https://tisonik.com/resort-pilot/#contact
@@ -59,5 +59,5 @@ https://tisonik.com/llms-full.txt
 
 
 ## Company
-Tisonik is a product of TSquare Ventures LLC.
-Address: 30 N Gould St Ste R, Sheridan, WY 82801, USA.
+Tisonik is a product of PlanetHike OÜ.
+Address: Järvevana tee 9, 11314 Tallinn, Estonia.

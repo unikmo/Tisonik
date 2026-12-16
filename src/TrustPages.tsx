@@ -198,7 +198,7 @@ export function HowItWorksPage({ cruiseDetail }: { cruiseDetail: ReactNode }) {
 
 const securityFaqs: Faq[] = [
   ['Where is guest data stored?', 'In a managed Postgres database in Frankfurt, Germany (AWS eu-central-1, provided by Supabase). Email notifications are sent through Resend from its EU region (Ireland). The application that serves the guest page runs on Vercel, set to the Frankfurt region.'],
-  ['Who is the controller and who is the processor?', 'For the hotel or ship guest page, the hotel or cruise line is the controller of its guests’ stay records and messages. TSquare Ventures LLC processes them on the operator’s behalf, under the agreement we sign with each operator.'],
+  ['Who is the controller and who is the processor?', 'For the hotel or ship guest page, the hotel or cruise line is the controller of its guests’ stay records and messages. PlanetHike OÜ processes them on the operator’s behalf, under the agreement we sign with each operator.'],
   ['Can someone read the card codes from your database?', 'No. We store only a keyed hash of each code, made with a secret that is kept in our hosting settings and never in the database. A copy of the database alone does not reveal a code.'],
   ['How does a guest session work, and how long does it last?', 'The card opens a signed link that is valid for 15 minutes and is exchanged for a session cookie. The cookie is HttpOnly, Secure and SameSite=Strict, and only works on the guest endpoints. The session ends when the after-checkout window closes, and never lasts more than 30 days.'],
   ['How do you stop guessing of codes?', 'Failed code checks are rate-limited per property: ten wrong codes in a minute pause code checks for that property. Guest requests are also rate-limited per client. We key these limits on a hash of the address, never on the raw IP address.'],
@@ -326,7 +326,7 @@ export function SecurityPage() {
           </tbody>
         </table>
       </div>
-      <p className="trust-note">Website visitors and enquiries are covered by the <a href="/privacy/">privacy policy</a>. The contracting company is TSquare Ventures LLC.</p>
+      <p className="trust-note">Website visitors and enquiries are covered by the <a href="/privacy/">privacy policy</a>. The contracting company is PlanetHike OÜ.</p>
     </Block>
 
     <Block id="practices" eyebrow="SECURITY PRACTICES" title="What runs today.">
