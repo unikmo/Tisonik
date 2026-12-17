@@ -30,11 +30,9 @@ npm run build
 
 ## Company
 
-Tisonik is a product of **TSquare Ventures LLC**.
+Tisonik is a product of **PlanetHike OÜ**.
 
-30 N Gould St Ste R  
-Sheridan, WY 82801  
-USA
+Järvevana tee 9, 11314 Tallinn, Estonia
 
 ## Resort vertical routes
 
