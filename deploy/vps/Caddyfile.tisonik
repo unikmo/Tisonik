@@ -74,3 +74,18 @@ tisonik.com, www.tisonik.com {
 		file_server
 	}
 }
+
+# Restricted origin for the shared-hosting same-origin enquiry bridge.
+api-origin.tisonik.com {
+	header X-Robots-Tag "noindex, nofollow"
+	header Cache-Control "no-store"
+	@public_api path /api/health /api/health/ /api/pilot-requests /api/pilot-requests/
+	handle @public_api {
+		reverse_proxy 127.0.0.1:13185 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+	handle {
+		respond 404
+	}
+}
