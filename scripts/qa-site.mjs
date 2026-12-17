@@ -74,7 +74,7 @@ if (existsSync(pilot)) {
   if (!clientBundles.includes('/api/pilot-requests')) fail('pilot page contact form is not connected to the first-party enquiry API')
   if (html.includes('formsubmit.co') || clientBundles.includes('formsubmit.co')) fail('pilot page still exposes a third-party form relay')
   const publicMailboxes = `${html}\n${clientBundles}`.match(/mailto:[a-z0-9._%+-]+@tisonik\.com/gi) || []
-  if (publicMailboxes.some((address) => address.toLowerCase() !== 'mailto:hello@tisonik.com')) fail('public site exposes an unexpected Tisonik mailbox')
+  if (publicMailboxes.length) fail('public site exposes a Tisonik mailbox')
   if (!/complete Tisonik|complete connected product/i.test(html)) fail('pilot page does not present the complete product experience')
   if (!/existing app/i.test(html)) fail('pilot page does not identify Tisonik as an add-on to the existing app')
 }
