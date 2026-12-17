@@ -1,10 +1,10 @@
 <?php
 declare(strict_types=1);
 
-// Same-origin bridge for the health and enquiry routes only. Other API routes
-// remain unexposed until client identity and session routing are verified.
+// Same-origin bridge to the authenticated VPS origin. Only the public routes
+// needed by this site are forwarded; admin and cron routes stay private.
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
-if (!is_string($path) || !preg_match('#^/api/(health|pilot-requests)/?$#D', $path, $match)) {
+if (!is_string($path) || !preg_match('#^/api/(health|pilot-requests|v1/stays/(?:connect|exchange|logout|portal|session|submit))/?$#D', $path, $match)) {
     http_response_code(404);
     exit;
 }
@@ -29,6 +29,15 @@ foreach (['CONTENT_TYPE' => 'Content-Type', 'HTTP_ORIGIN' => 'Origin', 'HTTP_ACC
     $value = $_SERVER[$source] ?? '';
     if ($value !== '' && !preg_match('/[\r\n]/', $value)) $headers[] = $name . ': ' . $value;
 }
+$client = $_SERVER['REMOTE_ADDR'] ?? '';
+if (!filter_var($client, FILTER_VALIDATE_IP)) { http_response_code(400); exit; }
+$headers[] = 'X-Tisonik-Client-IP: ' . $client;
+if (str_starts_with($match[1], 'v1/stays/')) {
+    $cookie = $_COOKIE['tsk_stay'] ?? '';
+    if (is_string($cookie) && preg_match('/^[A-Za-z0-9._-]{1,400}$/D', $cookie)) $headers[] = 'Cookie: tsk_stay=' . $cookie;
+    $authorization = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
+    if (is_string($authorization) && preg_match('/^Bearer [A-Za-z0-9._-]{1,4000}$/D', $authorization)) $headers[] = 'Authorization: ' . $authorization;
+}
 $url = 'https://api-origin.tisonik.com/api/' . $match[1];
 if ($match[1] === 'health' && ($_SERVER['QUERY_STRING'] ?? '') === 'deep=1') $url .= '?deep=1';
 if (!function_exists('curl_init')) {
@@ -39,6 +48,10 @@ if (!function_exists('curl_init')) {
     exit;
 }
 $responseHeaders = [];
+$certificateDirectory = dirname(__DIR__, 3) . '/.tisonik-bridge';
+if (!is_readable($certificateDirectory . '/client-cert.pem') || !is_readable($certificateDirectory . '/client-key.pem')) {
+    http_response_code(503); header('Cache-Control: no-store'); exit;
+}
 $curl = curl_init($url);
 curl_setopt_array($curl, [
     CURLOPT_CUSTOMREQUEST => $method,
@@ -48,10 +61,12 @@ curl_setopt_array($curl, [
     CURLOPT_TIMEOUT => 20,
     CURLOPT_SSL_VERIFYPEER => true,
     CURLOPT_SSL_VERIFYHOST => 2,
+    CURLOPT_SSLCERT => $certificateDirectory . '/client-cert.pem',
+    CURLOPT_SSLKEY => $certificateDirectory . '/client-key.pem',
     CURLOPT_HTTPHEADER => $headers,
     CURLOPT_HEADERFUNCTION => static function ($handle, $line) use (&$responseHeaders) {
         $parts = explode(':', trim($line), 2);
-        if (count($parts) === 2 && in_array(strtolower($parts[0]), ['content-type', 'allow', 'cache-control'], true)) {
+        if (count($parts) === 2 && in_array(strtolower($parts[0]), ['content-type', 'allow', 'cache-control', 'set-cookie'], true)) {
             $responseHeaders[strtolower($parts[0])] = trim($parts[1]);
         }
         return strlen($line);
@@ -72,3 +87,4 @@ if ($response === false || $status < 100 || $status > 599) {
 http_response_code($status);
 foreach ($responseHeaders as $name => $value) header($name . ': ' . $value);
 if ($method !== 'HEAD') echo $response;
+
