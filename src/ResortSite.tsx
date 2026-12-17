@@ -476,7 +476,7 @@ const ResortPilotForm = () => {
     <button className="resort-primary-button" type="submit" disabled={status === 'sending'}>
       {status === 'sending' ? 'Sending…' : <>Request a live demo or pilot <Arrow /></>}
     </button>
-    {status === 'error' && <p className="resort-form-status" role="alert">The form could not be sent. Please email <a href="mailto:hello@tisonik.com">hello@tisonik.com</a> instead.</p>}
+    {status === 'error' && <p className="resort-form-status" role="alert">The form could not be sent. Please try again later.</p>}
   </form>
 }
 
