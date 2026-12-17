@@ -42,16 +42,26 @@ for (const route of routes) {
       return result
     })
     expect(defects, defects.join('\n')).toEqual([])
-    const name = (route === '/' ? 'home' : route.replaceAll('/','')) + '.png'
-    const options = { fullPage: true, animations: 'disabled' as const, caret: 'hide' as const, mask: [page.locator('video')], maxDiffPixelRatio: 0.005 }
+    const name = route === '/' ? 'home' : route.replaceAll('/','')
+    const dimensions = await page.evaluate(() => ({ width: document.documentElement.scrollWidth, height: document.documentElement.scrollHeight, scale: window.devicePixelRatio }))
+    // WebKit cannot capture more than 32767 device pixels on a side. Split only
+    // oversized pages, preserving coverage of the entire page in each mode.
+    const maxHeight = Math.floor(32000 / dimensions.scale)
+    const parts = Math.ceil(dimensions.height / maxHeight)
+    const baseOptions = { animations: 'disabled' as const, caret: 'hide' as const, mask: [page.locator('video')] }
     // Never silently approve a new reference in CI. Candidate screenshots are
     // artifacts for review until an approved baseline is checked into Git.
-    if (process.env.VISUAL_BASELINE_CANDIDATES === '1') {
-      await page.screenshot({ ...options, path: info.outputPath(name) })
-      await info.attach('baseline-candidate', { path: info.outputPath(name), contentType: 'image/png' })
-    } else {
-      expect(existsSync(info.snapshotPath(name)), 'Approved screenshot missing: ' + info.snapshotPath(name)).toBe(true)
-      await expect(page).toHaveScreenshot(name, options)
+    for (let index = 0; index < parts; index++) {
+      const file = `${name}${parts > 1 ? `-part-${index + 1}` : ''}.png`
+      const options = parts === 1 ? { ...baseOptions, fullPage: true } : { ...baseOptions, fullPage: true, clip: { x: 0, y: index * maxHeight, width: dimensions.width, height: Math.min(maxHeight, dimensions.height - index * maxHeight) } }
+      if (process.env.VISUAL_BASELINE_CANDIDATES === '1') {
+        await page.screenshot({ ...options, path: info.outputPath(file) })
+        await info.attach(`baseline-candidate-${index + 1}`, { path: info.outputPath(file), contentType: 'image/png' })
+      } else {
+        expect(existsSync(info.snapshotPath(file)), 'Approved screenshot missing: ' + info.snapshotPath(file)).toBe(true)
+        expect(await page.screenshot(options)).toMatchSnapshot(file, { maxDiffPixelRatio: 0.005 })
+      }
     }
   })
 }
+
