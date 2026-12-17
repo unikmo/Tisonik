@@ -239,7 +239,7 @@ export function SecurityPage() {
         <article><h3>No accounts, passwords or payments</h3><p>Guests never create an account or enter a password, and Tisonik takes no payment or card details.</p></article>
         <article><h3>Codes stored as keyed hashes</h3><p>A copy of the database does not reveal a single card code.</p></article>
         <article><h3>Access enforced in the database</h3><p>Each person can read only their own property’s records, whatever the screen shows.</p></article>
-        <article><h3>EU data region</h3><p>Guest data is stored in Frankfurt. Notification email is sent from the EU.</p></article>
+        <article><h3>Hosting and data regions</h3><p>Processing locations and notification providers are specified in the deployment agreement.</p></article>
         <article><h3>Automatic deletion</h3><p>A daily job deletes stay records and messages when their retention period ends.</p></article>
         <article><h3>The cruise app stays aggregate-only</h3><p>In the cruise app design, Tisonik receives no names, photos, biometric templates or person-level identifiers. The card page is separate: there, a guest who opts in to People chooses a first name and an avatar, and nothing else.</p></article>
       </div>
