@@ -38,7 +38,7 @@ tisonik.com, www.tisonik.com {
 		header @portal {
 			X-Robots-Tag "noindex, nofollow, noarchive, nosnippet"
 			Cache-Control no-store
-			Content-Security-Policy "default-src 'self'; connect-src 'self' https://nklnxeobhmnqgfbrvzcg.supabase.co wss://nklnxeobhmnqgfbrvzcg.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+			Content-Security-Policy "default-src 'self'; connect-src 'self' https://sjlugsfyjertxjycdrjw.supabase.co wss://sjlugsfyjertxjycdrjw.supabase.co; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
 		}
 
 		@sandbox path /sandbox /sandbox/*
