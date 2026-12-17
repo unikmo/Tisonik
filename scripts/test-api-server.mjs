@@ -117,8 +117,8 @@ const templates = [caddy, apiUnit, purgeUnit, purgeTimer, enquiryUnit, enquiryTi
 assert.match(caddy, /tisonik\.com, www\.tisonik\.com/)
 assert.match(caddy, /reverse_proxy 127\.0\.0\.1:13185/)
 assert.match(caddy, /file_server/)
-assert.match(caddy, /https:\/\/nklnxeobhmnqgfbrvzcg\.supabase\.co/)
-assert.match(caddy, /wss:\/\/nklnxeobhmnqgfbrvzcg\.supabase\.co/)
+assert.match(caddy, /https:\/\/sjlugsfyjertxjycdrjw\.supabase\.co/)
+assert.match(caddy, /wss:\/\/sjlugsfyjertxjycdrjw\.supabase\.co/)
 assert.match(caddy, /all-inclusive-resorts/)
 assert.match(caddy, /frame-ancestors 'none'/)
 assert.match(caddy, /X-Content-Type-Options/)
@@ -135,7 +135,7 @@ assert.match(purgeTimer, /03:30:00 UTC/)
 assert.match(enquiryTimer, /08:00:00 UTC/)
 assert.doesNotMatch(templates, /eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/)
 assert.doesNotMatch(templates, /sb_secret_[A-Za-z0-9]/)
-for (const line of envExample.split('\n')) {
+for (const line of envExample.split(/\r?\n/)) {
   if (!line || line.startsWith('#')) continue
   const match = line.match(/^([A-Z0-9_]+)=(.*)$/)
   assert.ok(match, `env example line is not an assignment: ${line}`)
