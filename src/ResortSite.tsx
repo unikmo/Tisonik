@@ -472,7 +472,7 @@ const ResortPilotForm = () => {
     </div>
     <label>Property or hotel group<input required name="company" autoComplete="organization" placeholder="Organisation" /></label>
     <label>What should we know?<textarea required name="message" rows={5} maxLength={4000} placeholder="Target property, current guest app, priorities, timing…" /></label>
-    <label className="resort-form-consent"><input required type="checkbox" name="privacy_consent" value="yes" /><span>I agree that TSquare Ventures LLC may use these details to respond to my enquiry, as described in the <a href="/privacy/">privacy policy</a>.</span></label>
+    <label className="resort-form-consent"><input required type="checkbox" name="privacy_consent" value="yes" /><span>I agree that PlanetHike OÜ may use these details to respond to my enquiry, as described in the <a href="/privacy/">privacy policy</a>.</span></label>
     <button className="resort-primary-button" type="submit" disabled={status === 'sending'}>
       {status === 'sending' ? 'Sending…' : <>Request a live demo or pilot <Arrow /></>}
     </button>
