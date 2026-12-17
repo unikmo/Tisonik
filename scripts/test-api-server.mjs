@@ -135,7 +135,7 @@ assert.match(purgeTimer, /03:30:00 UTC/)
 assert.match(enquiryTimer, /08:00:00 UTC/)
 assert.doesNotMatch(templates, /eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/)
 assert.doesNotMatch(templates, /sb_secret_[A-Za-z0-9]/)
-for (const line of envExample.split('\n')) {
+for (const line of envExample.split(/\r?\n/)) {
   if (!line || line.startsWith('#')) continue
   const match = line.match(/^([A-Z0-9_]+)=(.*)$/)
   assert.ok(match, `env example line is not an assignment: ${line}`)
