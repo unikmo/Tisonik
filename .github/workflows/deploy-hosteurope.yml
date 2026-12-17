@@ -20,6 +20,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://sjlugsfyjertxjycdrjw.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_qmz68I_nbDZbl7MdcecMiA_b8YkYwO2
       - name: Upload via FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -34,3 +37,4 @@ jobs:
           exclude: |
             **/.git*
             **/.git*/**
+
