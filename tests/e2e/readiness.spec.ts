@@ -103,7 +103,7 @@ test('resort live demo uses a clear three-step buyer flow', async ({ page }) => 
 })
 
 test('PlanetHike is the public operator identity and the service-recovery image is replaced', async ({ page }) => {
-  const legacyBrand = ['Planet', 'Hike'].join('')
+  const legacyBrand = ['TS', 'quare'].join('')
   for (const route of ['/', '/hotels/', '/resort-pilot/', '/imprint/', '/privacy/', '/terms/', '/cookies/']) {
     await page.goto(route)
     expect(await page.locator('body').innerText()).not.toContain(legacyBrand)
