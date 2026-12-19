@@ -1,5 +1,5 @@
 import { allowPost, readJson, sendJson } from '../../_lib/http.mjs'
-import { adminDatabase } from '../../_lib/supabase.mjs'
+import { adminDatabase } from '../../_lib/database.mjs'
 import { authorised } from '../../_lib/unikmo-auth.mjs'
 import { resolveUnikmoSession, unikmoSessionSchema } from '../../_lib/stays.mjs'
 

@@ -13,7 +13,7 @@ Passenger and crew identity, images, biometric templates, bookings, payment and 
 - Image or biometric leakage: bounded ephemeral buffers are overwritten after operator-side matching and excluded from aggregate schemas.
 - Replay and duplicate side effects: idempotency keys, bounded encrypted offline queues and expiry validation.
 - Unsafe meeting content: prepared request, public-venue and time identifiers; prohibited private-room/dating terms rejected server-side.
-- Tenant or portal disclosure: Supabase RLS, admin-only enquiry access, noindex/no-store portal controls and minimum reporting groups.
+- Tenant or portal disclosure: server-side membership and role checks, admin-only enquiry access, noindex/no-store portal controls and minimum reporting groups.
 - Supply-chain compromise: lockfile installs, dependency audit, CodeQL, Dependabot, SBOM, Trivy, provenance attestation and signed containers.
 - Loss or corruption: WAL persistence, verified online backup, integrity check, restore test, bounded retention and rollback packages.
 

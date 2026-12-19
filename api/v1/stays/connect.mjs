@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { allowPost, isSameSiteRequest, readJson, sendJson } from '../../_lib/http.mjs'
 import { clientKey, limits, overLimit } from '../../_lib/rate-limit.mjs'
-import { adminDatabase } from '../../_lib/supabase.mjs'
+import { adminDatabase } from '../../_lib/database.mjs'
 import { guestToken, loadStay, notifyHotel } from '../../_lib/stays.mjs'
 import { connectAction } from '../../_lib/stay-connect.mjs'
 
