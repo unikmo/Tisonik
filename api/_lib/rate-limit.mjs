@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-// Hashes the caller's address so no raw IP is stored. Vercel sets x-real-ip / x-forwarded-for.
+// Hashes the caller's address so no raw IP is stored. The reverse proxy sets x-real-ip / x-forwarded-for.
 export function clientKey(request) {
   const forwarded = String(request.headers?.['x-forwarded-for'] || '').split(',')[0].trim()
   const address = String(request.headers?.['x-real-ip'] || forwarded || 'unknown')

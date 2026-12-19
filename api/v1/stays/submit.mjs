@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { allowPost, isSameSiteRequest, readJson, sendJson } from '../../_lib/http.mjs'
 import { clientKey, limits, overLimit } from '../../_lib/rate-limit.mjs'
-import { adminDatabase } from '../../_lib/supabase.mjs'
+import { adminDatabase } from '../../_lib/database.mjs'
 import { guestToken, loadStay, notifyHotel, submitToStay } from '../../_lib/stays.mjs'
 
 const requestSchema = z.object({ token: z.string().max(400).optional(), kind: z.string().max(20), payload: z.record(z.string(), z.unknown()) }).strict()

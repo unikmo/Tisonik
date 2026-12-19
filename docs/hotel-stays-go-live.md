@@ -4,7 +4,7 @@
 
 UNIKMO creates the card codes and sends them to Tisonik. Tisonik never creates a code. When UNIKMO creates or assigns a code, it sends it to `POST /api/integrations/unikmo/codes` with the guest reference and the stay's dates; Tisonik creates the stay record and keeps only a keyed hash of the code. When a guest uses the card, UNIKMO's server calls `POST /api/integrations/unikmo/session` with the code; Tisonik checks that it is a code UNIKMO sent, for that guest, and still valid, then returns a 15-minute link to the guest page. A guest the ship's app already knows needs no code: the session call without a code creates or updates the stay directly. The in-app cruise experience is separate and unchanged; this page is the fallback, and the hotel product.
 
-Everything here is done by a person with access to the production Supabase project, the Vercel project `tisonik` and the UNIKMO environment. None of it has been run yet.
+Everything here is done on the Host Europe Ubuntu server (local PostgreSQL 16 and `/etc/tisonik/api.env`) and in the UNIKMO environment.
 
 ## 1. Before the first hotel
 
@@ -14,23 +14,21 @@ Everything here is done by a person with access to the production Supabase proje
 - [ ] Confirm the 90-day retention (after the after-checkout window closes) and the 14-day default window.
 - [x] Rating questions approved 26 October (`RATING_QUESTIONS` in `api/_lib/stays.mjs`). Question 4 can be skipped.
 
-## 2. Database (Supabase)
+## 2. Database (local PostgreSQL 16)
 
-Apply in this order, in the SQL editor or with the Supabase CLI. Take a backup first.
+Take a backup first. With `DATABASE_URL` set to the local database, apply the idempotent baseline:
 
-1. `supabase/migrations/202610260012_hotel_stays.sql` - stay tables (guest reference, dates, hashed card code, app and card session counts), venue type, retention function.
-2. `supabase/migrations/202610260013_front_desk_role.sql` - adds the `front_desk` role. Run it on its own.
-3. `supabase/migrations/202610260014_stay_rate_limits.sql` - rate-limit table and functions.
-4. `supabase/migrations/202611010015_welcome_video.sql` - welcome video columns. Apply before deploying the code that reads them.
-5. `supabase/migrations/202611010016_guest_connect.sql` - crew list, crew recognitions, daily pulse and (ships) opt-in guest profiles, compliments and meet-ups. See `docs/GUEST_CONNECT.md`. Apply before deploying.
-6. `supabase/migrations/202611010017_connect_extras.sql` - shared activities, the did-we-fix-it re-check and the Nearby columns. Apply before deploying.
-7. `supabase/migrations/202611010018_offers_and_live_ratings.sql` - places held on offers, "share my plans", and staff-pushed ratings. Apply before deploying.
+```bash
+node scripts/migrate-db.mjs
+```
+
+That creates the portal users table, the 26 application tables, and the three SQL functions. It does not use Supabase roles or row-level security. Running it again is safe.
 
 Check: `select count(*) from hotel_stays;` returns 0 and `select public.stay_rate_limit_hit('test', 60, 5);` returns `true`.
 
 ## 3. Environment variables
 
-Run `node scripts/generate-stay-secrets.mjs`, then set in Vercel (Production):
+Run `node scripts/generate-stay-secrets.mjs`, then set in `/etc/tisonik/api.env`:
 
 | Variable | Notes |
 |---|---|
@@ -39,14 +37,16 @@ Run `node scripts/generate-stay-secrets.mjs`, then set in Vercel (Production):
 | `UNIKMO_API_SECRET` | 32+ characters. Same value goes into UNIKMO as `TISONIK_API_SECRET`. |
 | `TISONIK_PUBLIC_ORIGIN` | `https://tisonik.com` (must be https). |
 | `RESEND_API_KEY`, `TISONIK_ENQUIRY_FROM` | For emailing reception (everything) and the hotel director (ratings only). Without them messages and ratings are stored and shown in the portal only. |
-| `CRON_SECRET` | Already used by the enquiry cron; the new `stays-purge` cron uses the same one. |
+| `CRON_SECRET` | Already used by the enquiry cron; the `stays-purge` timer uses the same one. |
+| `DATABASE_URL` | Local PostgreSQL 16, for example `postgresql://tisonik@127.0.0.1:5432/tisonik`. |
+| `PORTAL_SESSION_SECRET` | At least 32 characters. Hashes portal session cookies. |
 
 In UNIKMO: `TISONIK_SESSION_API_URL=https://tisonik.com/api/integrations/unikmo/session`, `TISONIK_CODES_API_URL=https://tisonik.com/api/integrations/unikmo/codes`, `TISONIK_API_SECRET=<same as UNIKMO_API_SECRET>`, `TISONIK_ALLOWED_ORIGIN=https://tisonik.com`.
 
 ## 4. Per hotel
 
-1. Create the hotel or ship's tenant and invite its staff in Supabase as for any operator. Roles: `operator_admin` (everything), `front_desk` (work the inbox), `operator_analyst` (inbox status only), `operator_viewer` (read only).
-2. Sign in at `/portal/` as the hotel admin. In **Settings** set: **Type** (hotel or ship), name, **UNIKMO hotel ID** (must equal what UNIKMO sends as `hotelId`), the **reception or guest services email** (receives every message, thank-you and rating) and the **hotel director or manager email** (receives ratings only; a rating with any score of 6 or below is flagged LOW SCORE in the subject), days open after checkout, and the Discover items. Saving creates the hotel's settings row.
+1. Create the hotel or ship's tenant, then create each staff account on the server with `scripts/manage-portal-user.mjs`. The password is read from `PORTAL_USER_PASSWORD` or stdin and is never printed. Roles: `operator_admin` (everything), `front_desk` (work the inbox), `operator_analyst` (inbox status only), `operator_viewer` (read only).
+2. Sign in at `/portal/` with that email and password. In **Settings** set: **Type** (hotel or ship), name, **UNIKMO hotel ID** (must equal what UNIKMO sends as `hotelId`), the **reception or guest services email** (receives every message, thank-you and rating) and the **hotel director or manager email** (receives ratings only; a rating with any score of 6 or below is flagged LOW SCORE in the subject), days open after checkout, and the Discover items. Saving creates the hotel's settings row.
 3. Nobody creates stays or codes in the portal. Stays appear in the list when UNIKMO first sends a code or opens a session for a guest. Run the smoke test below to create one.
 
 ## 5. Smoke test (after deploying the branch)

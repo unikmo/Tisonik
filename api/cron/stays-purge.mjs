@@ -1,6 +1,6 @@
 import { timingSafeEqual } from 'node:crypto'
 import { sendJson } from '../_lib/http.mjs'
-import { adminDatabase } from '../_lib/supabase.mjs'
+import { adminDatabase } from '../_lib/database.mjs'
 
 const authorised = request => {
   const expected = Buffer.from(`Bearer ${process.env.CRON_SECRET || ''}`), supplied = Buffer.from(String(request.headers.authorization || ''))

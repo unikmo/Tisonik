@@ -1,5 +1,5 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
-import { adminDatabase } from './supabase.mjs'
+import { adminDatabase } from './database.mjs'
 
 const validKeyId = /^rg_[a-zA-Z0-9_-]{12,80}$/
 

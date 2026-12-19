@@ -3,6 +3,7 @@ import { realpathSync } from 'node:fs'
 import { readdir as readdirAsync } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { closeDatabase } from '../api/_lib/database.mjs'
 
 const serverDir = path.dirname(fileURLToPath(import.meta.url))
 export const defaultApiRoot = path.resolve(serverDir, '../api')
@@ -134,7 +135,7 @@ export async function createApiServer(options = {}) {
   return { server, routes }
 }
 
-export function enableGracefulShutdown(server, { exit = true } = {}) {
+export function enableGracefulShutdown(server, { exit = true, beforeExit } = {}) {
   let closing = false
   const shutdown = signal => {
     if (closing) return
@@ -147,8 +148,12 @@ export function enableGracefulShutdown(server, { exit = true } = {}) {
     timer.unref()
     server.close(error => {
       clearTimeout(timer)
-      if (error) console.error('tisonik-api shutdown failed', redactForLog(error.message))
-      if (exit) process.exit(error ? 1 : 0)
+      const finish = closeError => {
+        if (error || closeError) console.error('tisonik-api shutdown failed', redactForLog((closeError || error).message))
+        if (exit) process.exit(error || closeError ? 1 : 0)
+      }
+      if (!beforeExit) return finish()
+      Promise.resolve(beforeExit()).then(() => finish(), closeError => finish(closeError))
     })
     if (typeof server.closeIdleConnections === 'function') server.closeIdleConnections()
   }
@@ -316,7 +321,7 @@ if (isDirectRun()) {
   try {
     const { host, port } = bindAddress()
     const { server, routes } = await createApiServer()
-    enableGracefulShutdown(server)
+    enableGracefulShutdown(server, { beforeExit: closeDatabase })
     server.on('error', error => {
       console.error('tisonik-api failed to listen', redactForLog(error.message))
       process.exit(1)

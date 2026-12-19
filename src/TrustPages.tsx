@@ -109,7 +109,7 @@ export function HowItWorksPage({ cruiseDetail }: { cruiseDetail: ReactNode }) {
       </ol>
     </Block>
 
-    <Block id="who" eyebrow="WHO SEES WHAT" title="Every message goes to someone who can act on it." lead="Access is set per person and enforced in the database, not just hidden on screen.">
+    <Block id="who" eyebrow="WHO SEES WHAT" title="Every message goes to someone who can act on it." lead="Access is set per person and checked on the server before any record is returned.">
       <div className="trust-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table">
         <table className="trust-table">
           <thead><tr><th scope="col">Who</th><th scope="col">What they see</th><th scope="col">Notes</th></tr></thead>
@@ -152,7 +152,7 @@ export function HowItWorksPage({ cruiseDetail }: { cruiseDetail: ReactNode }) {
       <ol className="trust-steps">
         <li><b>Agree the boundary.</b><span>Which journeys start first, and what stays in your systems. We write it down.</span></li>
         <li><b>Set up your property.</b><span>We create your property in Tisonik and agree the identifier UNIKMO uses for it.</span></li>
-        <li><b>Give your team access.</b><span>Staff sign in with an emailed link and you choose each person’s role. You tell us the reception address and the director’s address.</span></li>
+        <li><b>Give your team access.</b><span>Staff sign in with a work email and password, and you choose each person’s role. You tell us the reception address and the director’s address.</span></li>
         <li><b>Connect with UNIKMO and test.</b><span>Codes and stay dates start to flow. We test with a test guest before any real guest, including a lost-card case.</span></li>
         <li><b>Run the pilot, then decide.</b><span>Measure what you agreed. Scale it, adjust it or stop.</span></li>
       </ol>
@@ -197,12 +197,12 @@ export function HowItWorksPage({ cruiseDetail }: { cruiseDetail: ReactNode }) {
 /* ------------------------------------------------------------------ */
 
 const securityFaqs: Faq[] = [
-  ['Where is guest data stored?', 'Tisonik uses a PostgreSQL database on its HostEurope server. The website and guest endpoints are hosted with HostEurope. Notification services and processing locations are agreed for each deployment.'],
+  ['Where is guest data stored?', 'On PostgreSQL 16 on the HostEurope Ubuntu server in the European Union. The website and the guest and UNIKMO endpoints run on that same server. Notification services are agreed for each deployment.'],
   ['Who is the controller and who is the processor?', 'For the hotel or ship guest page, the hotel or cruise line is the controller of its guests’ stay records and messages. PlanetHike OÜ processes them on the operator’s behalf, under the agreement we sign with each operator.'],
   ['Can someone read the card codes from your database?', 'No. We store only a keyed hash of each code, made with a secret that is kept in our hosting settings and never in the database. A copy of the database alone does not reveal a code.'],
   ['How does a guest session work, and how long does it last?', 'The card opens a signed link that is valid for 15 minutes and is exchanged for a session cookie. The cookie is HttpOnly, Secure and SameSite=Strict, and only works on the guest endpoints. The session ends when the after-checkout window closes, and never lasts more than 30 days.'],
   ['How do you stop guessing of codes?', 'Failed code checks are rate-limited per property: ten wrong codes in a minute pause code checks for that property. Guest requests are also rate-limited per client. We key these limits on a hash of the address, never on the raw IP address.'],
-  ['How do your staff and ours sign in?', 'By a one-time link sent to the work email. There are no passwords to leak. Access is by role, and the database itself restricts each person to their own property’s records.'],
+  ['How do your staff and ours sign in?', 'With a work email and a password. The password is stored only as a salted scrypt hash, and the session is an HttpOnly cookie. The server checks the person’s property and role before it returns or changes any records.'],
   ['What happens to the data when we stop?', 'The guest page closes at the end of the after-checkout window. A scheduled job then deletes stay records and their messages once the retention period has passed (default 90 days, set in your agreement). On request we delete a property’s data sooner.'],
   ['Have you had an independent security test?', 'Not yet. It is planned before the first live hotel or ship. Automated code scanning and a baseline web-application scan already run in our build pipeline. The independent test covers the guest and UNIKMO endpoints, the portal and access between properties, includes a retest after fixes, and we share its summary with operators who ask.'],
   ['Do you hold any security certification?', 'Not yet, and we do not claim one. A certification follows the independent test, in the framework our first customers ask for. Meanwhile we complete your security questionnaire, describe our controls in detail, and sign a data-processing agreement with each operator before go-live.'],
@@ -238,8 +238,8 @@ export function SecurityPage() {
       <div className="trust-three trust-glance">
         <article><h3>No accounts, passwords or payments</h3><p>Guests never create an account or enter a password, and Tisonik takes no payment or card details.</p></article>
         <article><h3>Codes stored as keyed hashes</h3><p>A copy of the database does not reveal a single card code.</p></article>
-        <article><h3>Access enforced in the database</h3><p>Each person can read only their own property’s records, whatever the screen shows.</p></article>
-        <article><h3>Hosting and data regions</h3><p>Processing locations and notification providers are specified in the deployment agreement.</p></article>
+        <article><h3>Access enforced on the server</h3><p>Each person can read only their own property’s records. The browser never connects to the database.</p></article>
+        <article><h3>EU data region</h3><p>Guest data stays on a HostEurope server in the European Union. Notification providers are named in the deployment agreement.</p></article>
         <article><h3>Automatic deletion</h3><p>A daily job deletes stay records and messages when their retention period ends.</p></article>
         <article><h3>The cruise app stays aggregate-only</h3><p>In the cruise app design, Tisonik receives no names, photos, biometric templates or person-level identifiers. The card page is separate: there, a guest who opts in to People chooses a first name and an avatar, and nothing else.</p></article>
       </div>
@@ -294,11 +294,11 @@ export function SecurityPage() {
         </article>
         <article>
           <small>STAFF</small>
-          <h3>Emailed link, role by role</h3>
+          <h3>Password and role, checked on the server</h3>
           <ul>
-            <li>Sign-in is by a one-time emailed link. There are no passwords.</li>
+            <li>Sign-in is a work email and password. The password is hashed with scrypt and a per-user salt. The session cookie is HttpOnly, Secure on HTTPS, and SameSite=Strict.</li>
             <li>Roles: admin, front desk, analyst, viewer.</li>
-            <li>Row-level security in the database limits each person to their own property. Stay records can be written only by the server.</li>
+            <li>The server checks membership and role before it reads or changes a property. Stay records can be written only by the server.</li>
             <li>The portal is excluded from search engines and is never cached.</li>
           </ul>
         </article>
@@ -315,12 +315,12 @@ export function SecurityPage() {
       <p className="trust-note">Messages that staff have already received by email sit in the operator’s own mailboxes and follow the operator’s own retention rules.</p>
     </Block>
 
-    <Block id="hosting" eyebrow="HOSTING AND SERVICE PROVIDERS" title="Hosting and service providers." lead="Deployment-specific providers can be reviewed with your data-protection team.">
+    <Block id="hosting" eyebrow="HOSTING AND SERVICE PROVIDERS" title="Hosting and service providers." lead="We name them so your data-protection team can review them.">
       <div className="trust-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table">
         <table className="trust-table">
           <thead><tr><th scope="col">Provider</th><th scope="col">Job</th><th scope="col">Region</th><th scope="col">What passes through it</th></tr></thead>
           <tbody>
-            <tr><th scope="row">HostEurope</th><td>Website, application, database and sign-in hosting</td><td>See the deployment agreement</td><td>Website and guest requests, stay records and messages</td></tr>
+            <tr><th scope="row">HostEurope</th><td>Serves the website and the API, and holds the PostgreSQL 16 database, on Ubuntu</td><td>European Union</td><td>Stay records, messages, and staff sign-in</td></tr>
             <tr><th scope="row">Email provider</th><td>Delivery of configured notifications</td><td>See the deployment agreement</td><td>Notification content and recipient details</td></tr>
           </tbody>
         </table>
@@ -342,7 +342,7 @@ export function SecurityPage() {
           <thead><tr><th scope="col">Item</th><th scope="col">Status</th><th scope="col">Next step</th></tr></thead>
           <tbody>
             <tr><th scope="row">Hashed codes, signed links, scoped sessions, rate limits</th><td><span className="trust-chip trust-chip--done">Built and tested</span></td><td>Covered by the independent test below.</td></tr>
-            <tr><th scope="row">Row-level security and role-based access</th><td><span className="trust-chip trust-chip--done">Built</span></td><td>Cross-property access is a named test case.</td></tr>
+            <tr><th scope="row">Server-side membership and role checks</th><td><span className="trust-chip trust-chip--done">Built</span></td><td>Cross-property access is a named test case.</td></tr>
             <tr><th scope="row">Automatic deletion of expired stays</th><td><span className="trust-chip trust-chip--done">Built</span></td><td>Retention period confirmed per operator in the agreement.</td></tr>
             <tr><th scope="row">Privacy policy for the guest page</th><td><span className="trust-chip trust-chip--open">Draft, in legal review</span></td><td>Published in final form after review.</td></tr>
             <tr><th scope="row">Independent penetration test</th><td><span className="trust-chip trust-chip--open">Planned before the first live property</span></td><td>An accredited tester, with the guest and UNIKMO endpoints, the portal and access between properties in scope, and a retest after fixes. We share the summary with operators on request.</td></tr>

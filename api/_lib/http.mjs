@@ -32,7 +32,17 @@ export function allowPost(request, response) {
 }
 
 export function isSameSiteRequest(request) {
+  const site = String(request.headers['sec-fetch-site'] || '')
+  if (site === 'cross-site') return false
   const origin = request.headers.origin
   if (!origin) return true
-  return origin === 'https://tisonik.com' || origin === 'https://www.tisonik.com' || origin.endsWith('.vercel.app') || origin.startsWith('http://localhost:')
+  let originHost = ''
+  try {
+    originHost = new URL(origin).host
+  } catch {
+    return false
+  }
+  const host = String(request.headers.host || '')
+  if (host && originHost === host) return true
+  return origin === 'https://tisonik.com' || origin === 'https://www.tisonik.com' || origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:')
 }

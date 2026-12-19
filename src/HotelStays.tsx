@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
-import { supabase } from './supabaseClient'
 import './portal-hotel.css'
 
 type Settings = { venue_type: 'hotel' | 'ship'; hotel_name: string | null; unikmo_hotel_id: string | null; reception_email: string | null; manager_email: string | null; default_window_days: number; welcome_video_url: string | null; welcome_from_name: string | null; welcome_from_role: string | null; welcome_note: string | null; discover_items: { title: string; body: string; spots?: number }[]; crew_items: { id: string; name: string; role: string }[]; activity_items: { id: string; title: string; when: string }[] }
@@ -11,8 +10,8 @@ type Filter = 'action' | 'thank_you' | 'rating'
 const kindLabel: Record<Submission['kind'], string> = { private: 'Private message', feedback: 'Post-stay feedback', thank_you: 'Thank you', rating: 'Rating' }
 const questionLabel: Record<string, string> = { check_in: 'Arrival and check-in', room: 'Room or cabin', team: 'Team or crew', recovery: 'Putting things right', recommend: 'Would recommend' }
 
-async function call(token: string, action: string, tenantId: string, data: Record<string, unknown>) {
-  const response = await fetch('/api/v1/stays/portal', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify({ action, tenantId, data }) })
+async function call(action: string, tenantId: string, data: Record<string, unknown>) {
+  const response = await fetch('/api/v1/stays/portal', { method: 'POST', credentials: 'include', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action, tenantId, data }) })
   const body = await response.json().catch(() => ({}))
   return { ok: response.ok, status: response.status, body }
 }
@@ -25,7 +24,7 @@ const textToActivities = (text: string) => text.split('\n').map(line => line.tri
 const itemsToText = (items: Settings['discover_items']) => items.map(item => `${item.title} | ${item.body}${item.spots ? ` | ${item.spots}` : ''}`).join('\n')
 const textToItems = (text: string) => text.split('\n').map(line => line.trim()).filter(Boolean).slice(0, 12).map(line => { const parts = line.split('|').map(part => part.trim()); const spots = parts.length > 2 && /^\d{1,3}$/.test(parts[parts.length - 1]) ? Number(parts.pop()) : undefined; return { title: parts[0], body: parts.slice(1).join(' | '), ...(spots ? { spots } : {}) } }).filter(item => item.title)
 
-export default function HotelStaysPanel({ tenantId, token, canWrite, isTisonikAdmin }: { tenantId: string; token: string; canWrite: boolean; isTisonikAdmin: boolean }) {
+export default function HotelStaysPanel({ tenantId, canWrite, isTisonikAdmin }: { tenantId: string; canWrite: boolean; isTisonikAdmin: boolean }) {
   const [settings, setSettings] = useState<Settings | null | undefined>(undefined)
   const [stays, setStays] = useState<Stay[]>([])
   const [subs, setSubs] = useState<Submission[]>([])
@@ -37,19 +36,16 @@ export default function HotelStaysPanel({ tenantId, token, canWrite, isTisonikAd
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(async () => {
-    if (!supabase) return
-    const s = await supabase.from('hotel_stay_settings').select('venue_type,hotel_name,unikmo_hotel_id,reception_email,manager_email,default_window_days,welcome_video_url,welcome_from_name,welcome_from_role,welcome_note,discover_items,crew_items,activity_items').eq('tenant_id', tenantId).maybeSingle()
-    const row = (s.data as Settings | null) || null
+    const response = await fetch(`/api/portal/stays?tenantId=${encodeURIComponent(tenantId)}`, { credentials: 'include' })
+    if (!response.ok) { setSettings(null); return }
+    const body = await response.json()
+    const row = (body.settings as Settings | null) || null
     setSettings(row)
     if (row) setSettingsForm({ venueType: row.venue_type || 'hotel', hotelName: row.hotel_name || '', unikmoHotelId: row.unikmo_hotel_id || '', receptionEmail: row.reception_email || '', managerEmail: row.manager_email || '', defaultWindowDays: row.default_window_days, welcomeVideoUrl: row.welcome_video_url || '', welcomeFromName: row.welcome_from_name || '', welcomeFromRole: row.welcome_from_role || '', welcomeNote: row.welcome_note || '', discover: itemsToText(row.discover_items || []), crew: crewToText(row.crew_items || []), activities: activitiesToText(row.activity_items || []) })
-    const st = await supabase.from('hotel_stays').select('id,booking_ref,room,guest_label,valid_from,valid_to,window_days,status,app_sessions,card_sessions,created_at').eq('tenant_id', tenantId).order('created_at', { ascending: false }).limit(50)
-    setStays((st.data || []) as Stay[])
-    const su = await supabase.from('hotel_stay_submissions').select('id,stay_id,kind,payload,status,created_at').eq('tenant_id', tenantId).order('created_at', { ascending: false }).limit(150)
-    setSubs((su.data || []) as Submission[])
-    const lr = await supabase.from('stay_live_ratings').select('id,title,opened_at,closes_at').eq('tenant_id', tenantId).order('opened_at', { ascending: false }).limit(8)
-    const la = await supabase.from('stay_live_answers').select('live_id,score').eq('tenant_id', tenantId).limit(5000)
-    const answers = (la.data || []) as { live_id: string; score: number }[]
-    setLives(((lr.data || []) as Omit<Live, 'answers' | 'average'>[]).map(row => { const mine = answers.filter(answer => answer.live_id === row.id); return { ...row, answers: mine.length, average: mine.length ? mine.reduce((sum, answer) => sum + answer.score, 0) / mine.length : null } }))
+    setStays((body.stays || []) as Stay[])
+    setSubs((body.submissions || []) as Submission[])
+    const answers = (body.liveAnswers || []) as { live_id: string; score: number }[]
+    setLives(((body.liveRatings || []) as Omit<Live, 'answers' | 'average'>[]).map(item => { const mine = answers.filter(answer => answer.live_id === item.id); return { ...item, answers: mine.length, average: mine.length ? mine.reduce((sum, answer) => sum + Number(answer.score), 0) / mine.length : null } }))
   }, [tenantId])
   useEffect(() => { void load() }, [load])
 
@@ -70,31 +66,31 @@ export default function HotelStaysPanel({ tenantId, token, canWrite, isTisonikAd
   const pushLive = async (event: FormEvent) => {
     event.preventDefault()
     if (!liveTitle.trim()) return
-    const result = await call(token, 'push', tenantId, { title: liveTitle.trim(), minutes: 180 })
+    const result = await call('push', tenantId, { title: liveTitle.trim(), minutes: 180 })
     setMessage(result.ok ? 'Sent. Guests will see it on their page within a minute.' : 'Your role cannot ask guests to rate. Ask an admin or the front desk.')
     if (result.ok) setLiveTitle('')
     void load()
   }
   const closeLive = async (live: Live) => {
-    const result = await call(token, 'close', tenantId, { liveId: live.id })
+    const result = await call('close', tenantId, { liveId: live.id })
     setMessage(result.ok ? 'Closed.' : 'Could not close that one.')
     void load()
   }
   const voidStay = async (stay: Stay) => {
     if (!window.confirm(`Void booking ${stay.booking_ref}? The guest page for this stay will stop opening.`)) return
-    const result = await call(token, 'void', tenantId, { stayId: stay.id })
+    const result = await call('void', tenantId, { stayId: stay.id })
     setMessage(result.ok ? `Booking ${stay.booking_ref} voided.` : 'Could not void that stay.')
     void load()
   }
   const mark = async (sub: Submission, status: Submission['status']) => {
-    const result = await call(token, 'status', tenantId, { submissionId: sub.id, status })
+    const result = await call('status', tenantId, { submissionId: sub.id, status })
     if (!result.ok) setMessage('Could not update that message.')
     void load()
   }
   const saveSettings = async (event: FormEvent) => {
     event.preventDefault()
     setBusy(true); setMessage('')
-    const result = await call(token, 'settings', tenantId, { venueType: settingsForm.venueType, hotelName: settingsForm.hotelName.trim() || null, unikmoHotelId: settingsForm.unikmoHotelId.trim() || null, receptionEmail: settingsForm.receptionEmail.trim() || null, managerEmail: settingsForm.managerEmail.trim() || null, defaultWindowDays: Number(settingsForm.defaultWindowDays), welcomeVideoUrl: settingsForm.welcomeVideoUrl.trim() || null, welcomeFromName: settingsForm.welcomeFromName.trim() || null, welcomeFromRole: settingsForm.welcomeFromRole.trim() || null, welcomeNote: settingsForm.welcomeNote.trim() || null, discoverItems: textToItems(settingsForm.discover), crew: textToCrew(settingsForm.crew), activities: textToActivities(settingsForm.activities) })
+    const result = await call('settings', tenantId, { venueType: settingsForm.venueType, hotelName: settingsForm.hotelName.trim() || null, unikmoHotelId: settingsForm.unikmoHotelId.trim() || null, receptionEmail: settingsForm.receptionEmail.trim() || null, managerEmail: settingsForm.managerEmail.trim() || null, defaultWindowDays: Number(settingsForm.defaultWindowDays), welcomeVideoUrl: settingsForm.welcomeVideoUrl.trim() || null, welcomeFromName: settingsForm.welcomeFromName.trim() || null, welcomeFromRole: settingsForm.welcomeFromRole.trim() || null, welcomeNote: settingsForm.welcomeNote.trim() || null, discoverItems: textToItems(settingsForm.discover), crew: textToCrew(settingsForm.crew), activities: textToActivities(settingsForm.activities) })
     setBusy(false)
     setMessage(result.ok ? 'Settings saved.' : 'Settings could not be saved. Check the email addresses and that the video link is a YouTube or Vimeo address.')
     void load()

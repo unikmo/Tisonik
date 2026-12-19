@@ -1,5 +1,5 @@
 import { sendJson } from './_lib/http.mjs'
-import { adminDatabase } from './_lib/supabase.mjs'
+import { adminDatabase } from './_lib/database.mjs'
 
 export default async function handler(request, response) {
   if (request.method !== 'GET') return sendJson(response, 405, { error: 'method_not_allowed' })

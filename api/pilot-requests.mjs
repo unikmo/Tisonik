@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import { allowPost, isSameSiteRequest, readJson, sendJson } from './_lib/http.mjs'
-import { adminDatabase } from './_lib/supabase.mjs'
+import { adminDatabase } from './_lib/database.mjs'
 import { deliverEnquiryNotification } from './_lib/enquiry-notification.mjs'
 
 export const enquirySchema = z.object({
