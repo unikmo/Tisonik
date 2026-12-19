@@ -10,7 +10,7 @@ const { featuresFor, crewItemsFromLines, activityItemsFromLines, nameIsSafe } = 
 const { registerNearby, nearbySchema } = await import('../api/_lib/stay-nearby.mjs')
 const { offerItemsFromLines } = await import('../api/_lib/stay-offers.mjs')
 
-// In-memory stand-in for the Supabase query builder, with the unique rules of the guest-connect tables.
+// In-memory stand-in for the database query builder, with the unique rules of the guest-connect tables.
 const unique = {
   stay_profiles: [['stay_id']],
   stay_affirmations: [['from_profile', 'to_profile', 'service_date']],

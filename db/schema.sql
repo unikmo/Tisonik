@@ -1,6 +1,7 @@
 -- Tisonik baseline for self-hosted PostgreSQL 16.
--- Idempotent: safe to apply more than once. No Supabase roles, no auth.users,
--- no RLS. The Node API is the only database client and enforces tenant access.
+-- Idempotent: safe to apply more than once. Plain PostgreSQL 16 roles only,
+-- no hosted auth schema, no RLS. The Node API is the only database client
+-- and enforces tenant access.
 
 do $$ begin
   create type public.member_role as enum (

@@ -22,7 +22,7 @@ Take a backup first. With `DATABASE_URL` set to the local database, apply the id
 node scripts/migrate-db.mjs
 ```
 
-That creates the portal users table, the 26 application tables, and the three SQL functions. It does not use Supabase roles or row-level security. Running it again is safe.
+That creates the portal users table, the 26 application tables, and the three SQL functions. It uses plain PostgreSQL roles and no row-level security. Running it again is safe.
 
 Check: `select count(*) from hotel_stays;` returns 0 and `select public.stay_rate_limit_hit('test', 60, 5);` returns `true`.
 
