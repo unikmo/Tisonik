@@ -119,18 +119,24 @@ const purgeTimer = await readFile(path.join(root, 'deploy/vps/tisonik-stays-purg
 const enquiryUnit = await readFile(path.join(root, 'deploy/vps/tisonik-enquiry-notifications.service'), 'utf8')
 const enquiryTimer = await readFile(path.join(root, 'deploy/vps/tisonik-enquiry-notifications.timer'), 'utf8')
 const envExample = await readFile(path.join(root, 'deploy/vps/api.env.example'), 'utf8')
-const templates = [caddy, apiUnit, purgeUnit, purgeTimer, enquiryUnit, enquiryTimer, envExample].join('\n')
+const htaccess = await readFile(path.join(root, 'public/.htaccess'), 'utf8')
+const deployWorkflow = await readFile(path.join(root, '.github/workflows/deploy-hosteurope.yml'), 'utf8')
+const templates = [caddy, apiUnit, purgeUnit, purgeTimer, enquiryUnit, enquiryTimer, envExample, htaccess, deployWorkflow].join('\n')
 assert.match(caddy, /tisonik\.com, www\.tisonik\.com/)
 assert.match(caddy, /reverse_proxy 127\.0\.0\.1:13185/)
 assert.match(caddy, /file_server/)
 assert.match(caddy, /\?Content-Security-Policy/)
 assert.match(caddy, /connect-src 'self'/)
-assert.doesNotMatch(caddy, /supabase/)
+assert.doesNotMatch(caddy, /data\.tisonik\.com/)
 assert.match(caddy, /api-origin\.tisonik\.com/)
 assert.match(caddy, /\/api\/portal\/auth\/login/)
 assert.match(envExample, /^DATABASE_URL=$/m)
 assert.match(envExample, /^PORTAL_SESSION_SECRET=$/m)
-assert.doesNotMatch(envExample, /SUPABASE_/)
+assert.doesNotMatch(envExample, /VITE_/)
+assert.match(htaccess, /connect-src 'self'/)
+assert.doesNotMatch(htaccess, /data\.tisonik\.com/)
+assert.doesNotMatch(deployWorkflow, /VITE_/)
+assert.doesNotMatch(deployWorkflow, /data\.tisonik\.com/)
 assert.match(caddy, /all-inclusive-resorts/)
 assert.match(caddy, /frame-ancestors 'none'/)
 assert.match(caddy, /X-Content-Type-Options/)
@@ -156,7 +162,7 @@ for (const line of envExample.split(/\r?\n/)) {
 }
 
 const childEnv = { ...process.env, HOST: '127.0.0.1', PORT: '0' }
-for (const key of ['DATABASE_URL', 'PORTAL_SESSION_SECRET', 'SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY', 'UNIKMO_API_SECRET', 'CRON_SECRET', 'RESEND_API_KEY', 'TISONIK_SMTP_HOST', 'TISONIK_SMTP_USER', 'TISONIK_SMTP_PASSWORD', 'TISONIK_ENQUIRY_FROM']) delete childEnv[key]
+for (const key of ['DATABASE_URL', 'PORTAL_SESSION_SECRET', 'UNIKMO_API_SECRET', 'CRON_SECRET', 'RESEND_API_KEY', 'TISONIK_SMTP_HOST', 'TISONIK_SMTP_USER', 'TISONIK_SMTP_PASSWORD', 'TISONIK_ENQUIRY_FROM']) delete childEnv[key]
 const child = spawn(process.execPath, [path.join(root, 'server/api-server.mjs')], {
   cwd: root,
   env: childEnv,

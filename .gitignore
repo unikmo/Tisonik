@@ -9,7 +9,6 @@ dist/
 .DS_Store
 .release-secrets/
 .tmp-conformance.sqlite*
-supabase/.temp/
 artifacts/
 playwright-report/
 test-results/

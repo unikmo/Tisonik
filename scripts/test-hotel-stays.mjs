@@ -6,7 +6,7 @@ delete process.env.RESEND_API_KEY
 
 const stays = await import('../api/_lib/stays.mjs')
 
-// Minimal in-memory stand-in for the Supabase query builder used by the stay layer.
+// Minimal in-memory stand-in for the database query builder used by the stay layer.
 function fakeDatabase() {
   const tables = { hotel_stays: [], hotel_stay_submissions: [], hotel_stay_settings: [], memberships: [], stay_profiles: [], stay_pulses: [], crew_recognitions: [], stay_offer_rsvps: [], stay_live_ratings: [], stay_live_answers: [] }
   let serial = 0
