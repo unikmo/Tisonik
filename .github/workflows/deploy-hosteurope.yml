@@ -20,6 +20,9 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://data.tisonik.com
+          VITE_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk3NTIwNDU0LCJleHAiOjE5NTUyMDA0NTR9.FHw0CoGpsVQrg1PzSVf15KcFwhUf6aUM48iHAXLHEAc
       - name: Upload via FTPS
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
@@ -34,3 +37,4 @@ jobs:
           exclude: |
             **/.git*
             **/.git*/**
+

@@ -126,6 +126,8 @@ assert.match(caddy, /file_server/)
 assert.match(caddy, /\?Content-Security-Policy/)
 assert.match(caddy, /connect-src 'self'/)
 assert.doesNotMatch(caddy, /supabase/)
+assert.match(caddy, /api-origin\.tisonik\.com/)
+assert.match(caddy, /\/api\/portal\/auth\/login/)
 assert.match(envExample, /^DATABASE_URL=$/m)
 assert.match(envExample, /^PORTAL_SESSION_SECRET=$/m)
 assert.doesNotMatch(envExample, /SUPABASE_/)
@@ -145,7 +147,7 @@ assert.match(purgeTimer, /03:30:00 UTC/)
 assert.match(enquiryTimer, /08:00:00 UTC/)
 assert.doesNotMatch(templates, /eyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+/)
 assert.doesNotMatch(templates, /sb_secret_[A-Za-z0-9]/)
-for (const line of envExample.split('\n')) {
+for (const line of envExample.split(/\r?\n/)) {
   if (!line || line.startsWith('#')) continue
   const match = line.match(/^([A-Z0-9_]+)=(.*)$/)
   assert.ok(match, `env example line is not an assignment: ${line}`)

@@ -197,8 +197,8 @@ export function HowItWorksPage({ cruiseDetail }: { cruiseDetail: ReactNode }) {
 /* ------------------------------------------------------------------ */
 
 const securityFaqs: Faq[] = [
-  ['Where is guest data stored?', 'On PostgreSQL 16 running on an Ubuntu server hosted by Host Europe in the European Union. The same server serves the website and the guest and UNIKMO endpoints. Email notifications are sent through Resend from its EU region (Ireland).'],
-  ['Who is the controller and who is the processor?', 'For the hotel or ship guest page, the hotel or cruise line is the controller of its guests’ stay records and messages. TSquare Ventures LLC processes them on the operator’s behalf, under the agreement we sign with each operator.'],
+  ['Where is guest data stored?', 'On PostgreSQL 16 on the HostEurope Ubuntu server in the European Union. The website and the guest and UNIKMO endpoints run on that same server. Notification services are agreed for each deployment.'],
+  ['Who is the controller and who is the processor?', 'For the hotel or ship guest page, the hotel or cruise line is the controller of its guests’ stay records and messages. PlanetHike OÜ processes them on the operator’s behalf, under the agreement we sign with each operator.'],
   ['Can someone read the card codes from your database?', 'No. We store only a keyed hash of each code, made with a secret that is kept in our hosting settings and never in the database. A copy of the database alone does not reveal a code.'],
   ['How does a guest session work, and how long does it last?', 'The card opens a signed link that is valid for 15 minutes and is exchanged for a session cookie. The cookie is HttpOnly, Secure and SameSite=Strict, and only works on the guest endpoints. The session ends when the after-checkout window closes, and never lasts more than 30 days.'],
   ['How do you stop guessing of codes?', 'Failed code checks are rate-limited per property: ten wrong codes in a minute pause code checks for that property. Guest requests are also rate-limited per client. We key these limits on a hash of the address, never on the raw IP address.'],
@@ -239,7 +239,7 @@ export function SecurityPage() {
         <article><h3>No accounts, passwords or payments</h3><p>Guests never create an account or enter a password, and Tisonik takes no payment or card details.</p></article>
         <article><h3>Codes stored as keyed hashes</h3><p>A copy of the database does not reveal a single card code.</p></article>
         <article><h3>Access enforced on the server</h3><p>Each person can read only their own property’s records. The browser never connects to the database.</p></article>
-        <article><h3>EU data region</h3><p>Guest data stays on a Host Europe server in the European Union. Notification email is sent from the EU.</p></article>
+        <article><h3>EU data region</h3><p>Guest data stays on a HostEurope server in the European Union. Notification providers are named in the deployment agreement.</p></article>
         <article><h3>Automatic deletion</h3><p>A daily job deletes stay records and messages when their retention period ends.</p></article>
         <article><h3>The cruise app stays aggregate-only</h3><p>In the cruise app design, Tisonik receives no names, photos, biometric templates or person-level identifiers. The card page is separate: there, a guest who opts in to People chooses a first name and an avatar, and nothing else.</p></article>
       </div>
@@ -315,17 +315,17 @@ export function SecurityPage() {
       <p className="trust-note">Messages that staff have already received by email sit in the operator’s own mailboxes and follow the operator’s own retention rules.</p>
     </Block>
 
-    <Block id="hosting" eyebrow="HOSTING AND SERVICE PROVIDERS" title="Two providers, each with one job." lead="We name them so your data-protection team can review them.">
+    <Block id="hosting" eyebrow="HOSTING AND SERVICE PROVIDERS" title="Hosting and service providers." lead="We name them so your data-protection team can review them.">
       <div className="trust-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table">
         <table className="trust-table">
           <thead><tr><th scope="col">Provider</th><th scope="col">Job</th><th scope="col">Region</th><th scope="col">What passes through it</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Host Europe</th><td>Serves the website and the API, and holds the PostgreSQL 16 database, on Ubuntu</td><td>European Union</td><td>Stay records, messages, and staff sign-in</td></tr>
-            <tr><th scope="row">Resend</th><td>Sends notification email to staff</td><td>EU (Ireland)</td><td>The text of each notification, which includes what the guest wrote</td></tr>
+            <tr><th scope="row">HostEurope</th><td>Serves the website and the API, and holds the PostgreSQL 16 database, on Ubuntu</td><td>European Union</td><td>Stay records, messages, and staff sign-in</td></tr>
+            <tr><th scope="row">Email provider</th><td>Delivery of configured notifications</td><td>See the deployment agreement</td><td>Notification content and recipient details</td></tr>
           </tbody>
         </table>
       </div>
-      <p className="trust-note">Website visitors and enquiries are covered by the <a href="/privacy/">privacy policy</a>. The contracting company is TSquare Ventures LLC.</p>
+      <p className="trust-note">Website visitors and enquiries are covered by the <a href="/privacy/">privacy policy</a>. The contracting company is PlanetHike OÜ.</p>
     </Block>
 
     <Block id="practices" eyebrow="SECURITY PRACTICES" title="What runs today.">

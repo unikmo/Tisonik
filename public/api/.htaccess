@@ -1,0 +1,5 @@
+Options -Indexes
+RewriteEngine On
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteRule ^(?:health|pilot-requests|v1/stays/(?:connect|exchange|logout|portal|session|submit))/?$ index.php [L]
+
