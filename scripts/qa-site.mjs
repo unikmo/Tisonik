@@ -32,6 +32,7 @@ for (const file of htmlFiles) {
   if (!/<script type="application\/ld\+json">/.test(html)) fail(`${name}: missing structured data`)
   if (!/<div id="root"><main class="seo-fallback"/.test(html)) fail(`${name}: missing crawlable static body content`)
   if (/Cruise Connection/i.test(html)) fail(`${name}: legacy Cruise Connection branding remains`)
+  if (/&amp;(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);/i.test(html)) fail(`${name}: double-encoded HTML entity`)
 
   for (const match of html.matchAll(/(?:href|src)="(\/[^\"#?]*)/g)) {
     const target = match[1]
