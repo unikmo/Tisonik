@@ -31,13 +31,30 @@ const fallbackDetails: Record<string, string[]> = {
   '/cookies/': ['Essential local storage', 'Offline application caching', 'No non-essential tracking in the current site'],
 }
 
+const decodeHtml = (value: string) => value.replace(/&(#(?:x[0-9a-fA-F]+|\d+)|[a-zA-Z][a-zA-Z0-9]+);/g, (match, entity: string) => {
+  if (entity[0] === '#') {
+    const hex = entity[1] === 'x' || entity[1] === 'X'
+    const code = Number.parseInt(entity.slice(hex ? 2 : 1), hex ? 16 : 10)
+    return Number.isFinite(code) ? String.fromCodePoint(code) : match
+  }
+  switch (entity) {
+    case 'amp': return '&'
+    case 'lt': return '<'
+    case 'gt': return '>'
+    case 'quot': return '"'
+    case 'apos': return "'"
+    case 'nbsp': return '\u00a0'
+    default: return match
+  }
+})
+
 const escapeHtml = (value: string) => value.replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[character]!)
 
 const staticSeoFallback = () => ({
   name: 'tisonik-static-seo-fallback',
   transformIndexHtml(html: string) {
-    const title = html.match(/<title>(.*?)<\/title>/s)?.[1] || 'Tisonik'
-    const description = html.match(/<meta name="description" content="(.*?)"\s*\/?>(?:\s*)/s)?.[1] || 'Guest-experience interaction layer.'
+    const title = decodeHtml(html.match(/<title>(.*?)<\/title>/s)?.[1] || 'Tisonik')
+    const description = decodeHtml(html.match(/<meta name="description" content="(.*?)"\s*\/?>(?:\s*)/s)?.[1] || 'Guest-experience interaction layer.')
     const canonical = html.match(/<link rel="canonical" href="(.*?)"/)?.[1] || 'https://tisonik.com/'
     const path = new URL(canonical, 'https://tisonik.com').pathname
     const details = fallbackDetails[path] || fallbackDetails['/']
