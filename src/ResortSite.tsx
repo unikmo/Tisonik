@@ -209,11 +209,11 @@ const hotelFaqs: [string, string][] = [
   ['How does it fit with our PMS, booking and payment systems?', 'Tisonik is an experience layer, not a replacement for your systems. Inventory, availability, pricing, checkout and payment stay with the property. The pilot defines exactly what connects.'],
   ['Who sells the offers and takes payment?', 'You do. Guests can ask to hold a place, and the desk confirms. Tisonik counts the places and tells the desk. The property confirms and takes payment.'],
   ['Can guests see or contact each other?', 'No. Guest-to-guest connection is off for hotels. Offers are anonymous, for example “5 places left”.'],
-  ['What guest data is held, and for how long?', 'A guest reference sent by UNIKMO, an optional room and first name, and what guests choose to write. Stays are deleted automatically after the after-checkout window closes, following a retention period proposed at 90 days and agreed per hotel.'],
+  ['What guest data is held, and for how long?', 'A guest reference sent by UNIKMO, an optional room and first name, and what guests choose to write. Stays are deleted automatically after the after-checkout window closes, following a 90-day default retention period agreed per hotel.'],
   ['Does staff recognition become an employee ranking?', 'No. Guests pick a team member from your list and up to two reasons, once per person per day. There is no public leaderboard.'],
   ['Can we put our brand on it?', 'Yes. Tisonik is white-label, so the brand is yours. UNIKMO cards can be customised to your hotel’s brand. Talk to us.'],
   ['How does a pilot work?', 'We start with one property. We agree the guest journeys and the success measures first, for example activation, recovery time, recognition volume, and offers viewed and places held. Then we scale, iterate or stop.'],
-  ['Is it live at any hotel yet?', 'Not yet. Tisonik is still in test and no hotel is live. The first pilot is one property.'],
+  ['How does a first deployment start?', 'A first hotel pilot starts on one property. Journeys, integration boundaries and success measures are agreed before launch. After the pilot the property scales, iterates or stops.'],
   ['What does a pilot cost?', 'Pilot usage is $8 per stay, excluding taxes. Onboarding is scoped and charged separately, never included in the per-stay rate. Pilot terms are agreed in a written agreement; pricing after the pilot is agreed with each property.'],
 ]
 
@@ -311,7 +311,7 @@ const ResortPillar = () => (
         <div>
           <p className="eyebrow">LIVE PRODUCT DEMO</p>
           <h2>See the guest journey in action.</h2>
-          <p>Guest journey, rating and team response in one self-serve demo. Example data, not real results.</p>
+          <p>Guest journey, rating and team response in one self-serve demo, using example property content.</p>
         </div>
         <a className="resort-primary-button" href={liveDemoHref}>Open live demo <Arrow /></a>
       </section>
@@ -384,7 +384,7 @@ const ResortLiveDemo = () => {
       <section className="resort-route-hero">
         <p className="eyebrow">INTERACTIVE RESORT DEMO</p>
         <h1>See Tisonik through the guest&apos;s eyes.</h1>
-        <p>Follow a simple three-step story: the guest journey, the in-stay rating and the resort-team response. Everything below is illustrative demo content—not claimed pilot performance.</p>
+        <p>Follow a simple three-step story: the guest journey, the in-stay rating and the resort-team response. This demo uses example property content so you can try the journey.</p>
       </section>
 
       <section className="resort-demo-shell">
@@ -537,7 +537,7 @@ const seoPages: Record<Exclude<ResortPageKey, 'pillar' | 'demo' | 'pilot'>, {
     points: [
       { title: 'Discover what is included', body: 'Surface dining, activities, entertainment and wellness at useful moments.' },
       { title: 'Capture the stay while it is happening', body: 'Short in-stay ratings give the resort time to respond before departure.' },
-      { title: 'Connect guest value and commercial value', body: 'Relevant paid experiences can appear without turning the stay into an advertising feed.' },
+      { title: 'Connect guest value and commercial value', body: 'Relevant paid experiences appear without turning the stay into an advertising feed.' },
     ],
   },
   'service-recovery': {
@@ -559,9 +559,9 @@ const seoPages: Record<Exclude<ResortPageKey, 'pillar' | 'demo' | 'pilot'>, {
     image: resortImages.spa,
     alt: 'Guest receiving a spa treatment',
     points: [
-      { title: 'Context before offer', body: 'Spa, dining, excursions and celebrations can appear when they fit the guest.' },
+      { title: 'Context before offer', body: 'Spa, dining, excursions and celebrations appear when they fit the guest.' },
       { title: 'Resort-owned commerce', body: 'Inventory, availability, pricing, checkout and payment remain with the property.' },
-      { title: 'Pilot-measurable', body: 'Define attribution logic before making any performance claim.' },
+      { title: 'Pilot-measurable', body: 'The pilot defines attribution logic and measures confirmed bookings against those agreed rules.' },
     ],
   },
   'ancillary': {

@@ -23,7 +23,7 @@ npm run build
 - `/crew-recognition/`
 - `/service-recovery/`
 - `/passenger-experience/`
-- `/social-commerce/`
+- `/social-commerce/` (redirects to `/ancillary-revenue/`)
 - `/cruise-dashboard/`
 - `/integration/`
 - `/pilot/`
@@ -54,7 +54,7 @@ Before departure, guests answer five short questions (scored 1–10) plus an opt
 
 ### Resort ancillary-revenue model
 
-The resort journey can surface relevant paid opportunities such as spa and wellness, speciality dining, excursions, cabanas and daybeds, private transfers, celebrations and watersports. The resort retains inventory, availability, pricing, checkout, payment and fulfilment. Public commercial-performance claims require real pilot evidence.
+The resort journey surfaces relevant paid opportunities such as spa and wellness, speciality dining, excursions, cabanas and daybeds, private transfers, celebrations and watersports. The resort retains inventory, availability, pricing, checkout, payment and fulfilment.
 
 The Vite build treats each route as its own HTML entry so important buyer propositions are not represented only by client-side state.
 

@@ -9,6 +9,10 @@ RewriteEngine On
 RewriteCond %{HTTP_HOST} ^www\.tisonik\.com$ [NC]
 RewriteRule ^(.*)$ https://tisonik.com/$1 [R=301,L]
 
+# Duplicate cruise ancillary-revenue URL and archived homepage snapshot
+RewriteRule ^social-commerce/?$ /ancillary-revenue/ [R=301,L]
+RewriteRule ^classic-home/?$ / [R=301,L]
+
 # Old resort URLs
 RewriteRule ^all-inclusive-resorts/?$ /hotels/ [R=301,L]
 RewriteRule ^all-inclusive-resorts/(.+)$ /hotels/$1 [R=301,L]

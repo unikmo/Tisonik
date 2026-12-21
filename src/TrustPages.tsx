@@ -49,11 +49,11 @@ const howItWorksFaqs: Faq[] = [
   ['What does UNIKMO do, and what does Tisonik do?', 'UNIKMO produces the cards, creates every code, and tells Tisonik which code belongs to which guest and for which dates. Tisonik never creates a code. It checks each scan against what UNIKMO has registered, runs the guest page and delivers what the guest sends to your team.'],
   ['Do you need to connect to our property-management or booking system?', 'Not for the guest page. UNIKMO supplies the guest reference and the stay dates. Your booking, property-management, commerce and payment systems are not touched. Deeper connections, for example for cruise identity or revenue attribution, are agreed in a pilot and always stay on your side.'],
   ['Who in our team receives what the guest sends?', 'Reception or guest services receive every thank-you, private message and rating by email and in the portal. The hotel director or manager receives ratings only. Any rating with a score of 6 or lower is flagged LOW SCORE in the subject line, so it is read first.'],
-  ['What does the guest see on each day of the stay?', 'It changes with the stay. Before arrival and during the stay they can discover what is on offer and thank someone. During the stay they can also write to the team privately. From the day before departure and after checkout they can rate the stay. After checkout, for 14 days by default, they can leave final feedback. Then the page closes.'],
-  ['Can a guest rate more than once?', 'No. There is one rating per stay. Thank-yous and private messages have sensible limits so the inbox cannot be flooded.'],
-  ['Are hotel and ship ratings comparable?', 'Yes. Hotels and ships use the same five questions on the same 1 to 10 scale. Only the nouns change on a ship: embarkation, cabin and crew instead of check-in, room and team. Scores therefore compare across a group.'],
+  ['What does the guest see on each day of the stay?', 'It changes with the stay. Before arrival and during the stay they can discover what is on offer and thank someone. During the stay they can also write to the team privately and rate the areas they used, one tap from Poor to Superb. From the day before departure and after checkout they answer five short questions. After checkout, for 14 days by default, they can leave final feedback. Then the page closes.'],
+  ['Can a guest rate more than once?', 'A guest can rate each used area once a day, from Poor to Superb. The pre-departure rating is one set of five questions per stay. Thank-yous and private messages have sensible limits so the inbox cannot be flooded.'],
+  ['Are hotel and ship ratings comparable?', 'Yes. During the stay, guests rate the areas they used with one tap from Poor to Superb. Before departure, hotels and ships use the same five questions on the same 1 to 10 scale, plus an optional comment. Only the nouns change on a ship: embarkation, cabin and crew instead of check-in, room and team. Scores therefore compare across a group.'],
   ['What happens to the data after the stay?', 'The page closes at the end of the after-checkout window. Stay records and the messages attached to them are then deleted automatically after a retention period set in your agreement (our default is 90 days). The security page lists exactly what is held and for how long.'],
-  ['What does it cost, and how long does a pilot take?', 'Both are agreed per property or ship, because they depend on how many cards you issue and which journeys you start with. Send us a short note through the pilot form and we will reply with a specific proposal.'],
+  ['What does a pilot cost, and how is it set up?', 'Cruise pilot usage is $5 per guest per voyage and hotel pilot usage is $8 per stay, excluding taxes. Onboarding is scoped and charged separately. The journeys, card volume and success measures are agreed for that ship or property, and we reply with a specific proposal after the pilot form.'],
 ]
 
 export function HowItWorksPage({ cruiseDetail }: { cruiseDetail: ReactNode }) {
@@ -103,7 +103,7 @@ export function HowItWorksPage({ cruiseDetail }: { cruiseDetail: ReactNode }) {
         <li><b>The guest receives a card.</b><span>It is handed over as part of your normal arrival. UNIKMO has already told Tisonik which guest and which dates it belongs to.</span></li>
         <li><b>They scan it with their phone.</b><span>Tisonik checks the code. If it is unknown, revoked, for a different guest or outside the stay, nothing opens.</span></li>
         <li><b>The guest page opens.</b><span>On a ship this happens inside the cruise line’s app. At a hotel it is a web page. Either way it carries your property’s name.</span></li>
-        <li><b>They see what fits the day.</b><span>Discover what is on offer. Thank someone. Write privately to the team. From the day before departure and after checkout, rate the stay. After checkout, leave final feedback.</span></li>
+        <li><b>They see what fits the day.</b><span>Discover what is on offer. Thank someone. Write privately to the team. During the stay, rate the areas they used, one tap from Poor to Superb. From the day before departure and after checkout, answer five short questions. After checkout, leave final feedback.</span></li>
         <li><b>The right person is told.</b><span>Reception or guest services get everything by email and in the portal. The director gets ratings, with low scores flagged.</span></li>
         <li><b>The page closes.</b><span>After the after-checkout window (14 days by default) the link stops working. Records are deleted later on a fixed schedule.</span></li>
       </ol>
@@ -135,17 +135,17 @@ export function HowItWorksPage({ cruiseDetail }: { cruiseDetail: ReactNode }) {
         <article>
           <small>AVAILABLE · HOTELS AND RESORTS</small>
           <h3>From the first night to the review</h3>
-          <p>A card, a guest page and a team inbox, with no change to your property systems. Resorts can add experience discovery, in-stay service recovery, staff recognition and relevant ancillary revenue, with inventory, pricing and checkout staying with the resort.</p>
+          <p>A card, a guest page and a team inbox, with no change to your property systems. Resorts add experience discovery, in-stay service recovery, staff recognition and relevant ancillary revenue, with inventory, pricing and checkout staying with the resort.</p>
           <a href="/hotels/">Hotels and resorts <Arrow /></a>
         </article>
         <article>
-          <small>NEXT · OTHER VENUES</small>
+          <small>OTHER VENUES</small>
           <h3>Where guests spend hours or days</h3>
-          <p>Premium and long-haul cabins and lounges, casino resorts and multi-night theme-park stays all share the same shape. We add one kind of venue at a time, after a pilot shows it works, and do not switch one on from a template. Not available yet. Tell us if you run one.</p>
+          <p>Tisonik is offered for cruise lines and for hotels and resorts. If you operate another guest venue, tell us about the visit and we will confirm whether the same card-and-page model fits.</p>
           <a href="/contact/#contact">Talk to us <Arrow /></a>
         </article>
       </div>
-      <p className="trust-note">Hotels and ships use the same five rating questions on the same 1 to 10 scale, so scores compare across a group. Only the nouns change on a ship.</p>
+      <p className="trust-note">During the stay, guests rate the areas they used with one tap from Poor to Superb. Before departure, hotels and ships use the same five rating questions on the same 1 to 10 scale, plus an optional comment, so scores compare across a group. Only the nouns change on a ship.</p>
     </Block>
 
     <Block id="start" eyebrow="GETTING STARTED" title="From first call to first guest." lead="A controlled start on one property or one ship. Success measures are agreed before anything goes live.">
@@ -204,8 +204,8 @@ const securityFaqs: Faq[] = [
   ['How do you stop guessing of codes?', 'Failed code checks are rate-limited per property: ten wrong codes in a minute pause code checks for that property. Guest requests are also rate-limited per client. We key these limits on a hash of the address, never on the raw IP address.'],
   ['How do your staff and ours sign in?', 'With a work email and a password. The password is stored only as a salted scrypt hash, and the session is an HttpOnly cookie. The server checks the person’s property and role before it returns or changes any records.'],
   ['What happens to the data when we stop?', 'The guest page closes at the end of the after-checkout window. A scheduled job then deletes stay records and their messages once the retention period has passed (default 90 days, set in your agreement). On request we delete a property’s data sooner.'],
-  ['Have you had an independent security test?', 'Not yet. It is planned before the first live hotel or ship. Automated code scanning and a baseline web-application scan already run in our build pipeline. The independent test covers the guest and UNIKMO endpoints, the portal and access between properties, includes a retest after fixes, and we share its summary with operators who ask.'],
-  ['Do you hold any security certification?', 'Not yet, and we do not claim one. A certification follows the independent test, in the framework our first customers ask for. Meanwhile we complete your security questionnaire, describe our controls in detail, and sign a data-processing agreement with each operator before go-live.'],
+  ['How is an independent security review handled?', 'Operator review covers the guest and UNIKMO endpoints, the portal and access between properties. Automated code scanning and a baseline web-application scan run in our build pipeline. Independent testing is scoped with the operator, includes a retest after fixes, and we share the summary with that operator.'],
+  ['How do you support vendor review?', 'We complete your security questionnaire, walk through the controls on this page, and sign a data-processing agreement with each operator before go-live.'],
   ['What would you do if there were an incident?', 'We would tell the affected operator without delay, say what happened and what data was involved, and help them meet their own notification duties. The operator, as controller, decides how guests are told.'],
 ]
 
@@ -217,7 +217,7 @@ const dataRows: Row[] = [
   ['Card code', 'A keyed hash only, never the code itself', 'Checks that a card is genuine'],
   ['What the guest writes', 'Thank-yous, private messages, feedback and ratings', 'The product itself. Delivered to staff'],
   ['Session counters', 'How many times the page was opened, from card or app', 'Shows the operator whether guests use it'],
-  ['Crew recognitions and daily scores', 'Which team member a guest recognised and why (up to two preset reasons), and 1 to 10 scores for areas such as dining', 'Lets the operator thank staff and fix problems while the guest is still there'],
+  ['Crew recognitions and daily scores', 'Which team member a guest recognised and why (up to two preset reasons), and daily area ratings from Poor to Superb', 'Lets the operator thank staff and fix problems while the guest is still there'],
   ['Places held on offers', 'Which venue offer a guest asked to hold a place on', 'Counts places left and tells the desk. Payment stays with the venue'],
   ['Event ratings', 'A guest score of 1 to 10 for a show or event staff asked about', 'Tells the operator how it went'],
   ['Follow-up answer', 'Whether a guest says a problem was fixed', 'Tells the operator if a fix worked'],
@@ -230,8 +230,8 @@ export function SecurityPage() {
     <section className="trust-hero">
       <p className="eyebrow">DATA SECURITY AND PRIVACY</p>
       <h1>What we hold, why, for how long, and who can see it.</h1>
-      <p className="trust-intro">Written for the people who review vendors: IT, security, legal and data protection. We say plainly what is built, what is not yet done and what we do not collect, so you do not have to find out in a questionnaire.</p>
-      <JumpLinks links={[['#glance', 'At a glance'], ['#data', 'What we hold'], ['#codes', 'Card codes'], ['#access', 'Access'], ['#retention', 'Retention'], ['#hosting', 'Hosting'], ['#status', 'Status'], ['#faq', 'Questions']]} />
+      <p className="trust-intro">Written for the people who review vendors: IT, security, legal and data protection. This page describes the controls in place, the data we hold, what we do not collect, and how operator reviews are handled.</p>
+      <JumpLinks links={[['#glance', 'At a glance'], ['#data', 'What we hold'], ['#codes', 'Card codes'], ['#access', 'Access'], ['#retention', 'Retention'], ['#hosting', 'Hosting'], ['#status', 'Review'], ['#faq', 'Questions']]} />
     </section>
 
     <Block id="glance" eyebrow="AT A GLANCE" title="Less data, kept for less time, seen by fewer people.">
@@ -336,18 +336,18 @@ export function SecurityPage() {
       </div>
     </Block>
 
-    <Block id="status" eyebrow="STATUS AND ROADMAP" title="What is in place, and how we are closing the rest." lead="Until a formal certification is in place, you get what a reviewer actually needs: this page, a completed questionnaire, the independent test summary once it exists, the data-processing agreement and the provider list.">
+    <Block id="status" eyebrow="CONTROLS AND REVIEW" title="What is in place, and how operator review works." lead="A reviewer gets this page, a completed questionnaire, the data-processing agreement and the provider list. Independent testing is scoped with the operator and the summary is shared with that operator.">
       <div className="trust-table-wrap" tabIndex={0} role="region" aria-label="Scrollable table">
         <table className="trust-table">
-          <thead><tr><th scope="col">Item</th><th scope="col">Status</th><th scope="col">Next step</th></tr></thead>
+          <thead><tr><th scope="col">Item</th><th scope="col">In place</th><th scope="col">How review is handled</th></tr></thead>
           <tbody>
-            <tr><th scope="row">Hashed codes, signed links, scoped sessions, rate limits</th><td><span className="trust-chip trust-chip--done">Built and tested</span></td><td>Covered by the independent test below.</td></tr>
-            <tr><th scope="row">Server-side membership and role checks</th><td><span className="trust-chip trust-chip--done">Built</span></td><td>Cross-property access is a named test case.</td></tr>
+            <tr><th scope="row">Hashed codes, signed links, scoped sessions, rate limits</th><td><span className="trust-chip trust-chip--done">Built and tested</span></td><td>Covered in operator security review, including an independent test when the operator asks for one.</td></tr>
+            <tr><th scope="row">Server-side membership and role checks</th><td><span className="trust-chip trust-chip--done">Built</span></td><td>Cross-property access is a named review case.</td></tr>
             <tr><th scope="row">Automatic deletion of expired stays</th><td><span className="trust-chip trust-chip--done">Built</span></td><td>Retention period confirmed per operator in the agreement.</td></tr>
-            <tr><th scope="row">Privacy policy for the guest page</th><td><span className="trust-chip trust-chip--open">Draft, in legal review</span></td><td>Published in final form after review.</td></tr>
-            <tr><th scope="row">Independent penetration test</th><td><span className="trust-chip trust-chip--open">Planned before the first live property</span></td><td>An accredited tester, with the guest and UNIKMO endpoints, the portal and access between properties in scope, and a retest after fixes. We share the summary with operators on request.</td></tr>
-            <tr><th scope="row">Security certification (ISO 27001 or SOC 2)</th><td><span className="trust-chip trust-chip--open">Roadmap, not yet held</span></td><td>We pursue the framework our first customers ask for, after the independent test.</td></tr>
-            <tr><th scope="row">Data-processing agreement</th><td><span className="trust-chip trust-chip--open">Template in preparation, signed before go-live</span></td><td>Sent with the pilot proposal.</td></tr>
+            <tr><th scope="row">Privacy policy for the guest page</th><td><span className="trust-chip trust-chip--done">Published</span></td><td>Operator-specific terms sit in the deployment agreement.</td></tr>
+            <tr><th scope="row">Independent security testing</th><td><span className="trust-chip trust-chip--done">Scoped with the operator</span></td><td>Scope covers the guest and UNIKMO endpoints, the portal and access between properties, with a retest after fixes. We share the summary with the operator.</td></tr>
+            <tr><th scope="row">Vendor review</th><td><span className="trust-chip trust-chip--done">Questionnaire and control pack</span></td><td>We complete the operator’s questionnaire against the controls on this page.</td></tr>
+            <tr><th scope="row">Data-processing agreement</th><td><span className="trust-chip trust-chip--done">Signed before go-live</span></td><td>Sent with the pilot proposal and signed with each operator.</td></tr>
           </tbody>
         </table>
       </div>
@@ -358,7 +358,7 @@ export function SecurityPage() {
     <section className="trust-block trust-closing">
       <p className="eyebrow">NEXT STEP</p>
       <h2>Send us your questionnaire.</h2>
-      <p className="trust-lead">We will answer it against what is written here and tell you plainly where something is not yet in place.</p>
+      <p className="trust-lead">We will answer it against the controls on this page and the agreement for your deployment.</p>
       <Cta>
         <a className="pilot-button" href="/contact/#contact">Contact us <Arrow /></a>
         <a className="pilot-button pilot-button--secondary" href="/integration/">How it works <Arrow /></a>

@@ -253,7 +253,7 @@ textarea{min-height:120px;resize:vertical}
 
   function ratingCard(){
     var ship=state.venueType==='ship'
-    var r=el('section',{class:'card hero','aria-label':'Rate your '+(ship?'voyage':'stay')},[el('p',{class:'kicker',text:ship?'Before you disembark':'Before you leave'}),el('h2',{text:ship?'Rate your voyage':'Rate your stay'}),el('p',{class:'sub',text:'Five short questions, about a minute. It goes to the '+(ship?'hotel director':'manager')+' and helps the whole team.'})])
+    var r=el('section',{class:'card hero','aria-label':'Rate your '+(ship?'voyage':'stay')},[el('p',{class:'kicker',text:ship?'Before you disembark':'Before you leave'}),el('h2',{text:ship?'Rate your voyage':'Rate your stay'}),el('p',{class:'sub',text:'Five short questions, about a minute. It goes to the '+(ship?'guest services team':'manager')+' and helps the whole team.'})])
     var open=el('button',{type:'button',class:'btn light',style:'margin-top:16px',text:'Start'})
     open.addEventListener('click',function(){sheet(ship?'Rate your voyage':'Rate your stay',ratingForm)})
     r.appendChild(open)
@@ -271,7 +271,7 @@ textarea{min-height:120px;resize:vertical}
         var row=el('div',{class:'row wrap',style:'margin-top:14px'})
         function answer(a,done){return function(ev){ev.target.disabled=true;connect('recovery.answer',{submissionId:r.id,answer:a}).then(function(res){state.recovery=state.recovery.filter(function(x){return x.id!==r.id});toast(done);render()}).catch(function(){ev.target.disabled=false})}}
         var yes=el('button',{type:'button',class:'btn small',text:'Yes, thank you'});yes.addEventListener('click',answer('fixed','Glad to hear it.'))
-        var no=el('button',{type:'button',class:'btn small ghost',text:'Not yet'});no.addEventListener('click',answer('not_fixed','Thank you. We have told the team again.'))
+        var no=el('button',{type:'button',class:'btn small ghost',text:'Still not fixed'});no.addEventListener('click',answer('not_fixed','Thank you. We have told the team again.'))
         row.appendChild(yes);row.appendChild(no);card.appendChild(row);v.appendChild(card)
       })
     }
