@@ -84,7 +84,7 @@ if (/does not transmit data yet|production CRM\/API connection is intentionally 
 if (!clientBundles.includes('/pilot/#contact')) fail('client bundle does not contain the pilot contact destination')
 if (!clientBundles.includes('/contact/#contact')) fail('client bundle does not contain the general secure contact-form destination')
 if (/Open the interactive product walkthrough|EXPLORE THE WORKFLOWS/.test(clientBundles)) fail('pilot journey contains a circular link back to product workflows')
-if (!clientBundles.includes('CruiseConnect appears inside the app guests already use')) fail('executive walkthrough is missing the host-app CruiseConnect entry')
+if (!clientBundles.includes('Tisonik lives inside the app guests already use')) fail('executive walkthrough is missing the host-app Tisonik entry')
 if (!clientBundles.includes('Management sees experience, recovery and attributed revenue together')) fail('executive walkthrough is missing the management experience')
 if (!clientBundles.includes('The privacy gateway aggregates before anything reaches us')) fail('executive walkthrough is missing the privacy-safe connector model')
 if (!clientBundles.includes('Live event feedback reaches leaders while they can still act')) fail('executive walkthrough is missing structured live-event feedback')

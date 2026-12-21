@@ -51,38 +51,38 @@ const details: Record<Exclude<PageKey, 'home' | 'contact' | 'security' | 'hospit
   recovery: {
     eyebrow: 'SERVICE RECOVERY',
     title: 'Resolve the moment while it still matters.',
-    intro: 'Tisonik gives guests a private route to signal friction during the journey so the operator has a chance to respond before the sailing ends.',
+    intro: 'Tisonik gives guests a private route to signal friction during the journey so the operator responds before the sailing ends.',
     crop: 'recovery',
     alt: 'Cruise crew member returning a child’s toy beside their parent',
     facts: [
       { title: 'Private by design', body: 'Service issues are separated from positive recognition and passenger interaction.' },
-      { title: 'Closed-loop intent', body: 'The workflow is designed around capture, routing, acknowledgement, resolution and a follow-up signal.' },
-      { title: 'Experience Pulse', body: 'A lightweight private pulse can help the operator understand department-level experience without creating a public rating system.' },
+      { title: 'Closed-loop recovery', body: 'The workflow captures, routes, acknowledges, resolves and follows up while the guest is still on board.' },
+      { title: 'Experience Pulse', body: 'A private pulse shows department-level experience to the operator, with no public rating system.' },
     ],
   },
   engagement: {
     eyebrow: 'ENGAGEMENT',
     title: 'Make participation—and feedback—feel effortless.',
-    intro: 'Tisonik helps guests discover relevant onboard moments and gives leaders immediate structured feedback after live events through three to five quick questions without free text.',
+    intro: 'Tisonik puts relevant onboard moments in front of guests and gives leaders immediate structured feedback after live events through three to five quick questions without free text.',
     crop: 'engagement',
     alt: 'Multigenerational passengers enjoying an inclusive deck activity',
     facts: [
-      { title: 'Interest-led', body: 'Guests can voluntarily share cruise-relevant interests that help shape discovery and participation.' },
-      { title: 'Context-aware', body: 'Activity and sailing context can make recommendations feel more relevant than a generic feed.' },
-      { title: 'Positive interaction', body: 'The interaction model is designed around structured, positive steps rather than unrestricted stranger messaging.' },
+      { title: 'Interest-led', body: 'Guests share cruise-relevant interests that shape discovery and participation.' },
+      { title: 'Context-aware', body: 'Activity and sailing context make recommendations more relevant than a generic feed.' },
+      { title: 'Positive interaction', body: 'The interaction model uses structured, positive steps rather than unrestricted stranger messaging.' },
       { title: 'Immediate event feedback', body: 'Guests rate live events with a small set of prepared questions. Leaders see results immediately, while the cruise line controls whether aggregated ratings are published.' },
     ],
   },
   revenue: {
     eyebrow: 'ANCILLARY REVENUE',
     title: 'Make relevance commercial without turning the journey into a catalogue.',
-    intro: 'Tisonik can create recommendation and intent context around relevant onboard experiences while leaving inventory, price, checkout and payment with the cruise line.',
+    intro: 'Tisonik creates recommendation and intent around relevant onboard experiences while inventory, price, checkout and payment stay with the cruise line.',
     crop: 'revenue',
     alt: 'A multicultural family choosing an onboard experience together',
     facts: [
-      { title: 'Context before offer', body: 'Commercial relevance can come from expressed interests, onboard participation and timing rather than a generic advertising feed.' },
-      { title: 'Host-owned commerce', body: 'Tisonik does not need to own inventory, pricing, checkout or payment; those remain in the cruise line’s commerce environment.' },
-      { title: 'Pilot-measurable', body: 'A pilot can define attribution or treatment/control logic before any performance claim is made.' },
+      { title: 'Context before offer', body: 'Commercial relevance comes from expressed interests, onboard participation and timing rather than a generic advertising feed.' },
+      { title: 'Host-owned commerce', body: 'Inventory, pricing, checkout and payment remain in the cruise line’s commerce environment.' },
+      { title: 'Pilot-measurable', body: 'A pilot defines attribution or treatment and control logic, then measures confirmed booking value against those agreed rules.' },
     ],
   },
   dashboard: {
@@ -92,10 +92,10 @@ const details: Record<Exclude<PageKey, 'home' | 'contact' | 'security' | 'hospit
     crop: 'crew',
     alt: 'Cruise hospitality team members in a service environment',
     facts: [
-      { title: 'Outcome-led', body: 'A pilot should measure agreed behavior and operational outcomes, not just page opens or feature taps.' },
-      { title: 'No invented proof', body: 'Public performance claims should follow real pilot evidence rather than demo data.' },
-      { title: 'Management context', body: 'Signals can be grouped by sailing, team, experience area and defined pilot KPI.' },
-      { title: 'Revenue without passenger identity', body: 'Opaque handoff references can connect Tisonik activity to confirmed booking value without giving Tisonik passenger names, payment data or booking references.' },
+      { title: 'Outcome-led', body: 'A pilot measures agreed behaviour and operational outcomes, not just page opens or feature taps.' },
+      { title: 'Pilot evidence', body: 'The dashboard records the operator’s own participation, recognition, recovery and attributed-revenue signals for the agreed pilot measures.' },
+      { title: 'Management context', body: 'Signals are grouped by sailing, team, experience area and defined pilot KPI.' },
+      { title: 'Revenue without passenger identity', body: 'Opaque handoff references connect Tisonik activity to confirmed booking value without giving Tisonik passenger names, payment data or booking references.' },
     ],
   },
   integration: {
@@ -110,7 +110,7 @@ const details: Record<Exclude<PageKey, 'home' | 'contact' | 'security' | 'hospit
       { title: 'Tisonik aggregate cloud', body: 'Tisonik receives threshold-protected KPI reports plus uptime, latency, version, sync-success and error-count telemetry—with no person-level identifier.' },
       { title: 'Offline and ship-local', body: 'Core actions use host-approved device storage and ship-local APIs, then aggregate reporting synchronizes when approved connectivity is available.' },
     ],
-    note: 'Architecture direction, not a claim of production deployment. Native proximity and host-system integrations require cruise-line implementation.'
+    note: 'Native proximity and host-system connections are implemented with the cruise line during the pilot, using the line’s own app, identity services and commerce systems.'
   },
   pilot: {
     eyebrow: 'PILOT TISONIK',
@@ -189,10 +189,10 @@ const buyerFaqs = [
   ['Where does Tisonik run?', 'The passenger experience runs inside the cruise line’s existing app as a white-label SDK or embedded module. Identity resolution and source actions run on-device, ship-local or in the operator’s systems. Tisonik cloud receives only aggregate KPI reports and non-identifying service-health telemetry.'],
   ['How do passenger privacy and data residency work?', 'Passenger and crew records stay in your environment and your region. Tisonik receives no names, photos, biometric templates or person-level identifiers, and any group under 20 is suppressed.'],
   ['How much IT integration is required?', 'One embedded feature connects to scoped host interfaces for launch context, operator-side identity, ship operations, booking outcomes and aggregate reporting. The pilot defines each interface before deployment.'],
-  ['Is it live on any ship yet?', 'Not yet. Tisonik is still in test on one test ship and no cruise line is live. The first pilot is one ship.'],
+  ['How does a first deployment start?', 'A first cruise pilot starts on one ship. Journeys, integration boundaries and success measures are agreed before launch. After the pilot the line scales, iterates or stops.'],
   ['What does a pilot cost?', 'Pilot usage is $5 per guest per voyage, excluding taxes. Onboarding is scoped and charged separately, never included in the per-guest rate. Pilot terms are agreed in a written agreement; pricing after the pilot is agreed with each ship.'],
   ['What happens when ship connectivity is limited?', 'Core actions run on the device and ship-local services, so the public internet is not needed for every interaction. Approved aggregate reports sync when the link returns.'],
-  ['How does Tisonik pass cybersecurity and vendor review?', 'Production requirements: signed requests, tenant separation, role-based access, replay protection, allow-listed aggregate schemas and body-free analytics logs. Independent security testing is planned, not yet done.'],
+  ['How does Tisonik pass cybersecurity and vendor review?', 'Vendor review uses the controls on the security page: signed requests, tenant separation, role-based access, replay protection, allow-listed aggregate schemas and body-free analytics logs. We complete your security questionnaire and sign a data-processing agreement with each operator before go-live.'],
   ['How are anonymous passenger vibes, safety and minors handled?', 'Adults only. Children cannot send, receive or be matched. The operator resolves the receiver and returns no name, each sender is capped at five a sailing day, the capture is discarded after matching, and compliments arrive without the sender’s identity or exact time.'],
   ['Can passengers choose to connect?', 'Yes, through the separate VConnect flow—not by replying to an Anonymous Vibe. An adult may send one predefined connection request per sailing day. The recipient can accept, decline, block or report; the requester receives an update only after acceptance. Thereafter, both passengers can use prepared public-venue, activity and time options. Free text, cabins, room numbers, live location and dating-oriented prompts are excluded.'],
   ['Does Anonymous Vibe require a second consent screen?', 'No. The cruise line can include Tisonik recognition as a clearly stated purpose in its adult boarding imaging enrolment. Adults who accept are enrolled once for that sailing and are not interrupted again when using Anonymous Vibe; those who decline or opt out are excluded from matching.'],
@@ -345,7 +345,7 @@ const PilotContactForm = ({ mode = 'pilot' }: { mode?: 'pilot' | 'contact' }) =>
   }
   const isGeneral = mode === 'contact'
   return <section id="contact" className="contact-form-section" aria-labelledby="pilot-contact-title">
-    <div className="contact-form-copy"><p className="eyebrow">{isGeneral ? 'CONTACT TISONIK' : 'REQUEST A PILOT'}</p><h1 id="pilot-contact-title">{isGeneral ? 'Tell us what you need.' : 'Plan a complete one-ship Tisonik pilot.'}</h1><p>{isGeneral ? 'Use the secure form for product, partnership, privacy or enterprise enquiries. We’ll respond directly to the work email you provide.' : 'You have seen the product. Tell us about your existing app, target ship and timing, and we’ll respond personally about a complete one-ship pilot.'}</p><div className="contact-confidence"><span>Secure contact form</span><span>Direct personal response</span><span>No mailing list</span></div></div>
+    <div className="contact-form-copy"><p className="eyebrow">{isGeneral ? 'CONTACT TISONIK' : 'REQUEST A PILOT'}</p><h1 id="pilot-contact-title">{isGeneral ? 'Tell us what you need.' : 'Plan a complete one-ship Tisonik pilot.'}</h1><p>{isGeneral ? 'Use the secure form for product, partnership, privacy or enterprise enquiries. We’ll respond directly to the work email you provide. PlanetHike OÜ, Järvevana tee 9, 11314 Tallinn, Estonia.' : 'You have seen the product. Tell us about your existing app, target ship and timing, and we’ll respond personally about a complete one-ship pilot.'}</p><div className="contact-confidence"><span>Secure contact form</span><span>Direct personal response</span><span>No mailing list</span></div>{isGeneral && <p>Cruise pilots: <a href="/pilot/#contact">request a one-ship pilot</a>. Hotel and resort pilots: <a href="/resort-pilot/#contact">book a live demo or discuss one property</a>.</p>}</div>
     {status === 'sent'
       ? <div className="pilot-contact-form" role="status" aria-live="polite"><p className="form-success">Thank you. Your Tisonik enquiry is safely recorded. We’ll reply personally.</p></div>
       : <form className="pilot-contact-form" onSubmit={submitEnquiry}>

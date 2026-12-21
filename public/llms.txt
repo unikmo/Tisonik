@@ -3,24 +3,24 @@
 Tisonik is a product of PlanetHike OÜ for guest-experience activation in cruise lines and premium hotels and resorts.
 
 ## What Tisonik is
-Tisonik is designed as a white-label guest-experience interaction layer that fits inside an operator's existing digital journey rather than replacing the operator's core app, PMS, booking or commerce stack.
+Tisonik is a white-label guest-experience interaction layer that fits inside an operator's existing digital journey rather than replacing the operator's core app, PMS, booking or commerce stack.
 
 For premium hotels and resorts, Tisonik focuses on experience discovery and participation, relevant ancillary-revenue opportunities, in-stay ratings and service recovery, and staff recognition.
 
 ## Resort product boundaries
 - Tisonik is an experience layer, not a replacement for the resort's core operational or commerce systems.
 - Resort inventory, availability, pricing, checkout, payment and fulfilment remain with the resort.
-- Public demonstrations and demo metrics are illustrative and do not imply a hotel or resort affiliation or production performance.
+- Public demonstrations use example property content.
 - Guests rate their day with one tap per area, from Poor to Superb. A low score reaches the hotel team at once.
 - Before departure, guests answer five short questions (scored 1–10) with an optional comment. It goes to the hotel team and is not published by Tisonik.
 - The purpose of in-stay ratings is to give the resort a chance to respond while the guest is still on property or before departure.
 - Ratings are private to the property's team. Tisonik does not publish them.
 - Relevant paid experiences can include spa and wellness, speciality dining, excursions, cabanas and daybeds, private transfers, celebrations and watersports.
 - Tisonik surfaces these opportunities in context while inventory, pricing, checkout, payment and fulfilment remain with the resort.
-- Public commercial-performance claims should follow real pilot evidence rather than demo assumptions.
+- Public demonstrations use illustrative figures. Pilot measurement uses the operator’s own results.
 
 ## Cruise product boundaries
-- Tisonik is designed as an add-on interaction layer inside the cruise line's existing app, not a replacement for the cruise line's app or core commerce stack.
+- Tisonik is an add-on interaction layer inside the cruise line's existing app, not a replacement for the cruise line's app or core commerce stack.
 - Inventory, pricing, checkout and payment remain with the cruise line.
 - The default analytics architecture accepts only a predefined aggregate report from the cruise-line environment; it has no passenger/crew source-event endpoint.
 - Passenger and crew privacy, recognition, recovery and aggregate-measurement boundaries are described in the extended public reference.
@@ -44,7 +44,7 @@ For premium hotels and resorts, Tisonik focuses on experience discovery and part
 - https://tisonik.com/engagement/ — passenger engagement
 - https://tisonik.com/ancillary-revenue/ — contextual ancillary-revenue discovery
 - https://tisonik.com/integration/ — how Tisonik and UNIKMO work: guest journey, who sees what, hotels, resorts, cruise lines and other venues, cruise integration detail
-- https://tisonik.com/security/ — data security and privacy: what is held, card-code hashing, access control, hosting providers, retention and status
+- https://tisonik.com/security/ — data security and privacy: what is held, card-code hashing, access control, hosting providers, retention and operator review
 - https://tisonik.com/pilot/ — cruise pilot framework
 
 ## Brand

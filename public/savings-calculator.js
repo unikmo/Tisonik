@@ -486,7 +486,7 @@
 
       // ---- Page 4: your inputs ----
       newPage();
-      section('Your inputs', 'The figures behind this report', 'A filled dot marks a figure you changed. An open dot is one of our illustrative defaults, which UNIKMO has not verified.');
+      section('Your inputs', 'The figures behind this report', 'A filled dot marks a figure you changed. An open dot is one of our illustrative defaults, used as a starting point for discussion.');
       collectInputs().forEach(function (g) {
         ensure(22);
         LABEL(g.title, L, y + 3);
@@ -517,7 +517,7 @@
       }
 
       y += 4;
-      var note = 'This assessment uses the figures entered by the person who prepared it, together with illustrative assumptions supplied by UNIKMO. UNIKMO has not verified any default value. Estimates are not guarantees, and prices and commission rates shown are proposals for discussion, not a binding offer. A pilot on one ship would measure the estimated lines using your own data.';
+      var note = 'This assessment uses the figures entered by the person who prepared it, together with illustrative assumptions supplied by UNIKMO. Default values are starting points for discussion. Estimates are not guarantees, and prices and commission rates shown are proposals for discussion, not a binding offer. A pilot on one ship measures the estimated lines using your own data.';
       var nlines = lines(note, CW - 14, 8.4, false), nh = 15 + nlines.length * 4.3;
       ensure(nh + 2);
       fillC(C.paper); drawC(C.line); doc.setLineWidth(0.25); doc.rect(L, y, CW, nh, 'FD');

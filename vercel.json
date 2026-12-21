@@ -28,6 +28,26 @@
       "permanent": true
     },
     {
+      "source": "/social-commerce",
+      "destination": "/ancillary-revenue/",
+      "permanent": true
+    },
+    {
+      "source": "/social-commerce/",
+      "destination": "/ancillary-revenue/",
+      "permanent": true
+    },
+    {
+      "source": "/classic-home",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/classic-home/",
+      "destination": "/",
+      "permanent": true
+    },
+    {
       "source": "/all-inclusive-resorts",
       "destination": "/hotels/",
       "permanent": true

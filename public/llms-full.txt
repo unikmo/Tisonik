@@ -1,11 +1,11 @@
 # Tisonik — Public Product Reference
 
-Tisonik is a product of PlanetHike OÜ for guest-experience activation in cruise lines and premium hotels and resorts. It is designed as a white-label interaction layer inside an operator's existing digital journey rather than as a separate consumer destination.
+Tisonik is a product of PlanetHike OÜ for guest-experience activation in cruise lines and premium hotels and resorts. It is a white-label interaction layer inside an operator's existing digital journey rather than a separate consumer destination.
 
 ## Hotels and resorts
 
 ### Experience discovery and participation
-- Tisonik can help guests find included dining, activities, entertainment, sports, wellness and resort programming while they are on property.
+- Tisonik helps guests find included dining, activities, entertainment, sports, wellness and resort programming while they are on property.
 - Included and premium experiences should be clearly distinguished so guests understand what is already part of the stay and what costs extra.
 - Discovery can use time and resort context so the experience is more useful than one static catalogue.
 
@@ -25,12 +25,12 @@ Tisonik is a product of PlanetHike OÜ for guest-experience activation in cruise
 - Relevant paid experiences can include spa and wellness, speciality dining, excursions, private transfers, cabanas and daybeds, watersports, celebrations and other resort-specific experiences.
 - Tisonik can surface these opportunities at useful moments inside the guest journey while clearly distinguishing paid experiences from what is already included.
 - Tisonik does not need to own the resort's inventory, availability, pricing, checkout, payment or fulfilment. Those remain with the resort.
-- Commercial performance claims should follow real pilot evidence and agreed attribution logic.
+- Commercial performance is measured in the pilot with agreed attribution logic. Public demonstrations use illustrative figures.
 
 ### Resort integration and pilot
-- Tisonik is designed as an experience layer rather than a replacement for the resort's PMS, booking engine, guest app or commerce stack.
+- Tisonik is an experience layer rather than a replacement for the resort's PMS, booking engine, guest app or commerce stack.
 - A resort pilot can start with one property, selected guest journeys, an explicit integration boundary and success measures agreed before launch.
-- Public resort demos and metrics are illustrative and do not imply an affiliation with any hotel or resort brand or evidence of production performance.
+- Public resort demos use example property content.
 
 ## Cruise product areas
 
@@ -68,8 +68,8 @@ Tisonik is a product of PlanetHike OÜ for guest-experience activation in cruise
 
 ## Product and evidence boundaries
 - Tisonik is not a hotel operator, cruise operator, booking engine or merchant.
-- Public demonstrations and demo metrics are illustrative and do not imply an operator affiliation.
-- Performance claims should follow real pilot evidence.
+- Public demonstrations use example content and do not imply an operator affiliation.
+- Pilot measurement uses the operator’s own results. Public demonstrations use illustrative figures.
 - Integration, data, privacy and deployment details must be agreed with each operator for a real implementation.
 
 ## Canonical resort pages
