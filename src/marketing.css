@@ -432,3 +432,52 @@ h1.film-tagline { font-weight: 400; }
 .architecture-note { margin-block: 0 var(--section-inset); }
 .hosp-films { margin-block-start: var(--section-inset); }
 .hero-after { padding-block-end: var(--section-inset); }
+
+/* Focused one-ship hospitality pilot. Existing resort and product-app styles are unchanged. */
+.focus-hero { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.95fr); align-items:center; gap:clamp(28px,6vw,90px); width:min(1380px,100%); margin:auto; padding:clamp(42px,7vw,100px) clamp(22px,6vw,90px); }
+.focus-hero-copy h1 { margin:14px 0 22px; font-size:clamp(39px,5.1vw,75px); line-height:1.01; letter-spacing:-.058em; font-weight:400; }
+.focus-hero-copy h1 span {color:#805331}
+.focus-hero-copy>p:not(.eyebrow), .focus-problem>p:not(.eyebrow), .focus-feature p:not(.eyebrow), .focus-pilot>div>p:not(.eyebrow), .focus-demo-copy>p:not(.eyebrow),.focus-hotel-link p:not(.eyebrow) {font-size:clamp(15px,1.25vw,18px); line-height:1.72;color:#5b564d;max-width:670px}
+.focus-hero .pilot-actions {justify-content:flex-start;gap:10px}
+.focus-hero .pilot-button, .focus-pilot .pilot-button {font-size:12px;letter-spacing:0;min-height:48px}
+.focus-hero-visual {margin:0;aspect-ratio:4/3;border-radius:26px;overflow:hidden;background:#e7e1d8}
+.focus-hero-visual img {height:100%;object-fit:cover;object-position:center}
+.focus-proof {margin:0 auto}
+.focus-problem {max-width:950px;margin:auto;text-align:center;padding:clamp(62px,8vw,115px) 24px 35px}
+.focus-problem h2,.focus-feature h2,.focus-pilot h2,.focus-demo h2,.focus-hotel-link h2 {margin:12px 0 20px;font-size:clamp(29px,3.1vw,49px);font-weight:400;line-height:1.12;letter-spacing:-.04em}
+.focus-problem>p:not(.eyebrow){margin:0 auto}
+.focus-feature {display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);max-width:1290px;margin:auto;gap:clamp(32px,6vw,90px);align-items:center;padding:clamp(45px,6vw,92px) clamp(22px,6vw,90px)}
+.focus-feature>img {aspect-ratio:4/3;object-fit:cover;border-radius:22px}
+.focus-feature--reverse>img {order:2}
+.focus-feature ul,.focus-price ul {padding-left:20px;font-size:15px;line-height:1.75;color:#5b564d}
+.focus-feature .pilot-link {font-size:12px;letter-spacing:0}
+.focus-demo {display:grid;grid-template-columns:1fr .85fr .85fr;gap:24px;align-items:start;background:#f0ece5;padding:clamp(42px,7vw,92px) clamp(22px,6vw,90px);scroll-margin-top:20px}
+.focus-demo-copy {padding-right:12px}
+.focus-tabs,.focus-choices {display:grid;gap:8px}
+.focus-tabs button,.focus-choices button,.focus-submit {font:inherit;min-height:44px;border:1px solid #6c6861;border-radius:9px;padding:10px 12px;cursor:pointer;background:#fff;color:#242320;text-align:left}
+.focus-tabs button[aria-pressed=true],.focus-choices button[aria-pressed=true],.focus-submit {background:#253a3b;color:#fff;border-color:#253a3b}
+.focus-submit {margin-top:14px;text-align:center;width:100%;font-weight:600}
+.focus-submit:disabled {background:#e4e1db;color:#56524c;cursor:not-allowed;border-color:#8b867e}
+.focus-phone,.focus-operator {background:#fff;border:1px solid #d4cdc3;border-radius:20px;padding:22px;min-height:300px;box-shadow:0 12px 40px #28221a0b;min-width:0}
+.focus-demo-top {display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;color:#5b564d;font-size:10px;letter-spacing:.08em}
+.focus-demo-top small {font-size:10px;color:#58534d}
+.focus-phone h3,.focus-operator h3 {font-size:21px;line-height:1.25;font-weight:500;margin:16px 0}
+.focus-record {background:#f3f1ec;border-radius:10px;padding:14px}
+.focus-record small,.focus-record strong {display:block}
+.focus-record small {font-size:11px;font-weight:600;color:#574735;margin-bottom:8px}
+.focus-record p,.focus-operator>p,.focus-status {font-size:14px;line-height:1.5}
+.focus-status {background:#edf2eb;border-radius:10px;padding:14px;color:#253a3b}
+.focus-demo-note,.focus-connectivity {font-size:12px!important;line-height:1.6;color:#57534e}
+.focus-connectivity {max-width:820px;margin:28px auto 0;text-align:center}
+.focus-pilot {display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,6vw,90px);align-items:start;max-width:1300px;margin:auto;padding:clamp(54px,7vw,100px) clamp(22px,6vw,90px)}
+.focus-price {background:#f0ece5;border:1px solid #d9d2c9;border-radius:20px;padding:clamp(22px,3vw,40px)}
+.focus-price>strong {display:block;font-size:clamp(42px,5vw,68px);font-weight:500;letter-spacing:-.05em;line-height:1}
+.focus-price>p:not(.eyebrow) {line-height:1.55;color:#4f4a44}
+.focus-price .pilot-button {margin-top:12px}
+.focus-hotel-link {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:20px;padding:45px clamp(22px,6vw,90px);background:#f0ece5;border-top:1px solid #d9d2c9}
+.focus-hotel-link>div:first-child{max-width:700px}
+.focus-hotel-link h2 {font-size:clamp(25px,2.6vw,38px)}
+.focus-hotel-link .pilot-actions .pilot-button {margin-top:0}
+.focus-hero a:focus-visible,.focus-tabs button:focus-visible,.focus-choices button:focus-visible,.focus-submit:focus-visible,.focus-pilot a:focus-visible {outline:3px solid #805331;outline-offset:3px}
+@media(max-width:900px) {.focus-demo{grid-template-columns:1fr 1fr}.focus-demo-copy{grid-column:1/-1}.focus-demo-copy h2{max-width:650px}.focus-tabs{grid-template-columns:1fr 1fr;max-width:530px}}
+@media(max-width:720px) {.focus-hero,.focus-feature,.focus-pilot,.focus-demo{grid-template-columns:minmax(0,1fr)}.focus-feature--reverse>img{order:0}.focus-demo-copy{grid-column:auto}.focus-demo{gap:16px}.focus-hero-copy h1{font-size:clamp(37px,10vw,51px)}.focus-hero-visual{border-radius:18px}.focus-hero .pilot-button{flex:1;justify-content:center;padding:12px 14px}.focus-feature>img{border-radius:17px}.focus-pilot{gap:18px}.focus-price .pilot-button{font-size:12px;padding:12px 16px}.focus-demo-copy{padding:0}.focus-tabs{grid-template-columns:1fr 1fr}}
