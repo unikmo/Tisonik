@@ -1,9 +1,9 @@
 # Tisonik
 
-Tisonik is a product of PlanetHike OÜ for guest-experience activation in cruise lines and premium hotels and resorts.
+Tisonik is a product of PlanetHike OÜ. Its starting cruise offer is in-voyage service recovery and crew recognition for boutique, expedition and river cruise lines. Existing premium hotel and resort services remain available.
 
 ## What Tisonik is
-Tisonik is a white-label guest-experience interaction layer that fits inside an operator's existing digital journey rather than replacing the operator's core app, PMS, booking or commerce stack.
+The focused cruise pilot is designed for browser-first cabin and dining QR access without mandatory app or PMS integration. Existing operator integrations and hospitality services are retained.
 
 For premium hotels and resorts, Tisonik focuses on experience discovery and participation, relevant ancillary-revenue opportunities, in-stay ratings and service recovery, and staff recognition.
 
@@ -19,11 +19,14 @@ For premium hotels and resorts, Tisonik focuses on experience discovery and part
 - Tisonik surfaces these opportunities in context while inventory, pricing, checkout, payment and fulfilment remain with the resort.
 - Public demonstrations use illustrative figures. Pilot measurement uses the operator’s own results.
 
-## Cruise product boundaries
-- Tisonik is an add-on interaction layer inside the cruise line's existing app, not a replacement for the cruise line's app or core commerce stack.
-- Inventory, pricing, checkout and payment remain with the cruise line.
-- The default analytics architecture accepts only a predefined aggregate report from the cruise-line environment; it has no passenger/crew source-event endpoint.
-- Passenger and crew privacy, recognition, recovery and aggregate-measurement boundaries are described in the extended public reference.
+## Starting cruise pilot
+- Proposed $3,500 flat fee for one vessel, 30 days, up to four sailings, subject to confirmed scope, security, connectivity, QR materials, shipping, taxes and agreement.
+- Hotel Operations and Guest Experience are the intended commercial buyers; Guest Relations manages private recovery, and the Hotel Director/shipboard HR uses positive crew recognition.
+- Service recovery: private category-based concern, authorized routing, acknowledgement, resolution and guest confirmation.
+- Crew recognition: select a crew member from an approved roster with prepared positive reasons, no facial recognition or photo matching required in the starting pilot.
+- The browser-based cabin/dining QR flow, 48-hour onboarding target and ship Wi-Fi behavior require vessel-specific validation. No mandatory guest-app release or PMS integration, but the operator approves security, privacy and connectivity.
+- Measure response, resolution, reopened issues, recognition and comparable post-voyage surveys. No guaranteed NPS lift.
+- Other enterprise cruise capabilities are retained for existing configurations but outside the starting pilot. Hotel and resort product routes and UNIKMO connection remain available.
 
 ## Canonical resort pages
 - https://tisonik.com/hotels/ — hotel and resort overview
@@ -37,15 +40,13 @@ For premium hotels and resorts, Tisonik focuses on experience discovery and part
 - https://tisonik.com/hotel-ancillary-revenue-software/ — ancillary revenue discovery
 
 ## Canonical cruise pages
-- https://tisonik.com/ — cruise overview
-- https://tisonik.com/passenger-experience/ — passenger experience
-- https://tisonik.com/crew-recognition/ — crew recognition
+- https://tisonik.com/ — focused cruise offer
 - https://tisonik.com/service-recovery/ — private service recovery
-- https://tisonik.com/engagement/ — passenger engagement
-- https://tisonik.com/ancillary-revenue/ — contextual ancillary-revenue discovery
-- https://tisonik.com/integration/ — how Tisonik and UNIKMO work: guest journey, who sees what, hotels, resorts, cruise lines and other venues, cruise integration detail
-- https://tisonik.com/security/ — data security and privacy: what is held, card-code hashing, access control, hosting providers, retention and operator review
-- https://tisonik.com/pilot/ — cruise pilot framework
+- https://tisonik.com/crew-recognition/ — crew recognition
+- https://tisonik.com/cruise-dashboard/ — pilot measurement
+- https://tisonik.com/integration/ — browser-first workflow and hotel/UNIKMO connection
+- https://tisonik.com/security/ — security and privacy review
+- https://tisonik.com/pilot/ — one-ship pilot enquiry
 
 ## Brand
 Tisonik is the public product/project brand. It is a product of PlanetHike OÜ.

@@ -52,6 +52,13 @@ if (!robots.includes(`Sitemap: ${productionOrigin}/sitemap.xml`)) fail('robots.t
 
 const sitemap = existsSync(join(root, 'sitemap.xml')) ? readFileSync(join(root, 'sitemap.xml'), 'utf8') : ''
 if (sitemap.includes('/product-app/')) fail('interactive product walkthrough must not appear in the public sitemap')
+for (const slug of ['passenger-experience', 'engagement', 'ancillary-revenue', 'social-commerce']) {
+  if (sitemap.includes(`https://tisonik.com/${slug}/`)) fail(`paused cruise acquisition page in sitemap: ${slug}`)
+  const archivedHtml = readFileSync(join(root, slug, 'index.html'), 'utf8')
+  if (!/<meta name="robots" content="noindex,follow"/.test(archivedHtml)) fail(`paused cruise acquisition page must be noindex: ${slug}`)
+}
+const homeHtml = readFileSync(join(root, 'index.html'), 'utf8')
+if (!/In-voyage service recovery and crew recognition/i.test(homeHtml) || !/one-ship pilot/i.test(homeHtml)) fail('focused cruise homepage missing core offer')
 for (const match of sitemap.matchAll(/<loc>https:\/\/tisonik\.com(\/[^<]*)<\/loc>/g)) {
   const path = match[1]
   const expected = path === '/' ? join(root, 'index.html') : join(root, path, 'index.html')
@@ -76,8 +83,8 @@ if (existsSync(pilot)) {
   if (html.includes('formsubmit.co') || clientBundles.includes('formsubmit.co')) fail('pilot page still exposes a third-party form relay')
   const publicMailboxes = `${html}\n${clientBundles}`.match(/mailto:[a-z0-9._%+-]+@tisonik\.com/gi) || []
   if (publicMailboxes.length) fail('public site exposes a Tisonik mailbox')
-  if (!/complete Tisonik|complete connected product/i.test(html)) fail('pilot page does not present the complete product experience')
-  if (!/existing app/i.test(html)) fail('pilot page does not identify Tisonik as an add-on to the existing app')
+  if (!/3,500/.test(html) || !/30-day/i.test(html) || !/one vessel|one-ship/i.test(html)) fail('pilot page does not present the focused one-ship 30-day price')
+  if (!/browser-first/i.test(html) || !/QR access/i.test(html)) fail('pilot page does not identify browser-first QR access')
 }
 
 if (/Cruise Connection/i.test(clientBundles)) fail('client bundle contains legacy Cruise Connection branding')
@@ -112,7 +119,8 @@ if (!clientBundles.includes('Count only')) fail('passenger experience is missing
 if (!clientBundles.includes('no second in-app confirmation')) fail('Anonymous Vibe does not document one-time boarding enrolment')
 if (clientBundles.includes('Activate face matching first')) fail('Anonymous Vibe still contains a redundant in-app face-matching confirmation')
 if (clientBundles.includes('voluntary selfie') || clientBundles.includes('crew-participating selfie')) fail('Crew recognition still suggests a guest selfie')
-if (!clientBundles.includes('face and visible name badge')) fail('Crew recognition does not require face-and-name-badge framing')
+if (!clientBundles.includes('face and visible name badge')) fail('Existing enterprise crew demo is missing face-and-badge framing')
+if (!clientBundles.includes('No facial recognition') || !clientBundles.includes('SIMULATED INBOX')) fail('focused pilot lacks roster-only demo or illustrative inbox label')
 if (!clientBundles.includes('VConnect opens only after both adults agree')) fail('product is missing the separate mutual-consent VConnect journey')
 if (!clientBundles.includes('One request per sailing day')) fail('VConnect demo is missing the daily request limit')
 if (!clientBundles.includes('requester receives no rejection')) fail('VConnect demo is missing non-acceptance privacy')

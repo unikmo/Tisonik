@@ -1,207 +1,52 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import savingsCalculatorHtml from './savings-calculator.html?raw'
-import './savings-calculator.css'
-import { HowItWorksPage, SecurityPage } from './TrustPages'
+import { useState, type FormEvent } from 'react'
+import { SecurityPage } from './TrustPages'
 
 const Arrow = () => <span aria-hidden="true">→</span>
 const contactHref = '/contact/#contact'
 const pilotContactHref = '/pilot/#contact'
-const demoHref = '/product-app/'
+const UNIKMO_HOTEL_URL = 'https://unikmo.com/hotels'
 
-type StoryCrop = 'passenger' | 'crew' | 'recovery' | 'engagement' | 'revenue' | 'keepsake'
-type PageKey = 'home' | 'passenger' | 'crew' | 'recovery' | 'engagement' | 'revenue' | 'dashboard' | 'integration' | 'hospitality' | 'security' | 'pilot' | 'contact'
-
-type Detail = {
-  eyebrow: string
-  title: string
-  intro: string
-  crop: StoryCrop
-  alt: string
-  facts: { title: string; body: string }[]
-  note?: string
-}
-
-const details: Record<Exclude<PageKey, 'home' | 'contact' | 'security' | 'hospitality'>, Detail> = {
-  passenger: {
-    eyebrow: 'PASSENGER EXPERIENCE',
-    title: 'Turn a good passenger moment into an anonymous vibe.',
-    intro: 'An adult passenger photographs another adult inside the cruise-line app. The operator privately confirms recognised or unavailable; the sender chooses a prepared compliment and the receiver never learns who sent it.',
-    crop: 'passenger',
-    alt: 'Multicultural cruise passengers of different ages relaxing together',
-    facts: [
-      { title: 'No passenger directory', body: 'The sender sees no receiver name, profile, candidate list or confidence score. The capture is discarded after operator-side matching.' },
-      { title: 'Anonymous delivery', body: 'The stored vibe has no sender identity and is delivered after randomized delay or in a batch so timing cannot reveal the sender.' },
-      { title: 'Adult-only safeguards', body: 'Children are excluded. The operator also blocks same-cabin or booking-group compliments, duplicate attempts and abusive use.' },
-      { title: 'Private Top Five card', body: 'Dense ranking gives tied passengers the same position. The passenger—not the cruise line—decides whether to share their own Vibe Card.' },
-    ],
-  },
-  crew: {
-    eyebrow: 'CREW RECOGNITION',
-    title: 'Let great service be seen while it is happening.',
-    intro: 'A passenger frames the visible crew name badge, confirms the match and sends instant recognition while the service moment is still fresh.',
-    crop: 'crew',
-    alt: 'Diverse cruise crew members sharing a candid end-of-shift moment',
-    facts: [
-      { title: 'Reliable identification', body: 'Use the in-app camera to photograph the crew member with both their face and visible name badge in frame. The cruise line matches the face against its own crew roster; the badge name supports the match but is not used alone.' },
-      { title: 'Biometrics stay operator-side', body: 'The image, face template and match score remain on-device, ship-local or in the cruise line’s own identity service. Tisonik never receives them.' },
-      { title: 'Recognition, not ranking', body: 'Passengers choose up to two prepared positive reasons. Public crew leaderboards and passenger-facing star ratings are excluded.' },
-      { title: 'Aggregate evidence', body: 'Tisonik receives only threshold-protected sailing, reason and department totals; individual records remain with the operator.' },
-    ],
-  },
-  recovery: {
-    eyebrow: 'SERVICE RECOVERY',
-    title: 'Resolve the moment while it still matters.',
-    intro: 'Tisonik gives guests a private route to signal friction during the journey so the operator responds before the sailing ends.',
-    crop: 'recovery',
-    alt: 'Cruise crew member returning a child’s toy beside their parent',
-    facts: [
-      { title: 'Private by design', body: 'Service issues are separated from positive recognition and passenger interaction.' },
-      { title: 'Closed-loop recovery', body: 'The workflow captures, routes, acknowledges, resolves and follows up while the guest is still on board.' },
-      { title: 'Experience Pulse', body: 'A private pulse shows department-level experience to the operator, with no public rating system.' },
-    ],
-  },
-  engagement: {
-    eyebrow: 'ENGAGEMENT',
-    title: 'Make participation—and feedback—feel effortless.',
-    intro: 'Tisonik puts relevant onboard moments in front of guests and gives leaders immediate structured feedback after live events through three to five quick questions without free text.',
-    crop: 'engagement',
-    alt: 'Multigenerational passengers enjoying an inclusive deck activity',
-    facts: [
-      { title: 'Interest-led', body: 'Guests share cruise-relevant interests that shape discovery and participation.' },
-      { title: 'Context-aware', body: 'Activity and sailing context make recommendations more relevant than a generic feed.' },
-      { title: 'Positive interaction', body: 'The interaction model uses structured, positive steps rather than unrestricted stranger messaging.' },
-      { title: 'Immediate event feedback', body: 'Guests rate live events with a small set of prepared questions. Leaders see results immediately, while the cruise line controls whether aggregated ratings are published.' },
-    ],
-  },
-  revenue: {
-    eyebrow: 'ANCILLARY REVENUE',
-    title: 'Make relevance commercial without turning the journey into a catalogue.',
-    intro: 'Tisonik creates recommendation and intent around relevant onboard experiences while inventory, price, checkout and payment stay with the cruise line.',
-    crop: 'revenue',
-    alt: 'A multicultural family choosing an onboard experience together',
-    facts: [
-      { title: 'Context before offer', body: 'Commercial relevance comes from expressed interests, onboard participation and timing rather than a generic advertising feed.' },
-      { title: 'Host-owned commerce', body: 'Inventory, pricing, checkout and payment remain in the cruise line’s commerce environment.' },
-      { title: 'Pilot-measurable', body: 'A pilot defines attribution or treatment and control logic, then measures confirmed booking value against those agreed rules.' },
-    ],
-  },
-  dashboard: {
-    eyebrow: 'PILOT MEASUREMENT',
-    title: 'Measure the signals that matter to the pilot.',
-    intro: 'Tisonik combines passenger participation, crew recognition, live-event feedback, service recovery and privacy-safe attributed revenue into an operator-facing pilot view.',
-    crop: 'crew',
-    alt: 'Cruise hospitality team members in a service environment',
-    facts: [
-      { title: 'Outcome-led', body: 'A pilot measures agreed behaviour and operational outcomes, not just page opens or feature taps.' },
-      { title: 'Pilot evidence', body: 'The dashboard records the operator’s own participation, recognition, recovery and attributed-revenue signals for the agreed pilot measures.' },
-      { title: 'Management context', body: 'Signals are grouped by sailing, team, experience area and defined pilot KPI.' },
-      { title: 'Revenue without passenger identity', body: 'Opaque handoff references connect Tisonik activity to confirmed booking value without giving Tisonik passenger names, payment data or booking references.' },
-    ],
-  },
-  integration: {
-    eyebrow: 'HOW IT INTEGRATES',
-    title: 'Designed to fit the cruise app you already have.',
-    intro: 'The passenger experience sits inside the cruise line’s existing app. Identity and real-time source records stay in the operator environment; Tisonik cloud receives aggregate outcomes and non-identifying service-health telemetry.',
-    crop: 'passenger',
-    alt: 'Guest experience in a modern hospitality setting',
-    facts: [
-      { title: 'Inside the cruise app', body: 'A white-label SDK or embedded web module provides the passenger interface; it can be pre-bundled or cached for the sailing.' },
-      { title: 'Operator identity zone', body: 'Passenger/crew identity, badge photos, face templates, source actions and payments stay on-device, ship-local or in cruise-line systems.' },
-      { title: 'Tisonik aggregate cloud', body: 'Tisonik receives threshold-protected KPI reports plus uptime, latency, version, sync-success and error-count telemetry—with no person-level identifier.' },
-      { title: 'Offline and ship-local', body: 'Core actions use host-approved device storage and ship-local APIs, then aggregate reporting synchronizes when approved connectivity is available.' },
-    ],
-    note: 'Native proximity and host-system connections are implemented with the cruise line during the pilot, using the line’s own app, identity services and commerce systems.'
-  },
-  pilot: {
-    eyebrow: 'PILOT TISONIK',
-    title: 'Pilot the complete Tisonik experience on one ship.',
-    intro: 'Deploy the integrated product experience inside the cruise-line app—passenger interaction, crew recognition, private recovery, engagement, ancillary discovery and operator measurement—then validate it end to end.',
-    crop: 'engagement',
-    alt: 'Guests participating in a premium hospitality experience',
-    facts: [
-      { title: 'One complete product', body: 'The pilot includes the connected Tisonik experience rather than asking the operator to choose isolated modules.' },
-      { title: 'Inside the existing app', body: 'Tisonik is an add-on interaction layer. It does not ask guests to download or learn another app.' },
-      { title: 'Evidence across the journey', body: 'Agree activation, recognition, recovery, engagement, commercial and operational measures before launch.' },
-    ],
-  },
-}
-
+type PageKey = 'home' | 'crew' | 'recovery' | 'dashboard' | 'integration' | 'hospitality' | 'security' | 'pilot' | 'contact' | 'archived'
 const pageFromPath = (path: string): PageKey => {
   const normalized = path.replace(/\/+$/, '') || '/'
-  if (normalized === '/') return 'home'
-  if (normalized === '/passenger-experience') return 'passenger'
-  if (normalized === '/crew-recognition') return 'crew'
-  if (normalized === '/service-recovery') return 'recovery'
-  if (normalized === '/engagement') return 'engagement'
-  if (normalized === '/ancillary-revenue' || normalized === '/social-commerce') return 'revenue'
-  if (normalized === '/cruise-dashboard') return 'dashboard'
-  if (normalized === '/integration') return 'integration'
-  if (normalized === '/hospitality') return 'hospitality'
-  if (normalized === '/security') return 'security'
-  if (normalized === '/pilot') return 'pilot'
-  if (normalized === '/contact') return 'contact'
-  return 'home'
+  const pages: Record<string, PageKey> = {
+    '/': 'home', '/crew-recognition': 'crew', '/service-recovery': 'recovery', '/cruise-dashboard': 'dashboard',
+    '/integration': 'integration', '/hospitality': 'hospitality', '/security': 'security', '/pilot': 'pilot', '/contact': 'contact',
+    '/passenger-experience': 'archived', '/engagement': 'archived', '/ancillary-revenue': 'archived', '/social-commerce': 'archived',
+  }
+  return pages[normalized] || 'home'
 }
 
-const Header = ({ page }: { page: PageKey }) => (
-  <header className="site-header">
+const Header = () => (
+  <header className="site-header focus-header">
     <a className="brand" href="/" aria-label="Tisonik home"><img className="brand-mark" src="/tisonik-mark.svg" width="29" height="29" alt="" aria-hidden="true" /><span>TISONIK</span></a>
     <nav className="desktop-nav" aria-label="Primary navigation">
-      {page !== 'home' && <><a href="/">Cruise Lines</a><a href="/hotels/">Hotels &amp; Resorts</a></>}
-      <a href="/service-recovery/">Service Recovery</a>
-      <a href="/crew-recognition/">Recognition</a>
-      <a href="/ancillary-revenue/">Ancillary Revenue</a>
+      <a href="/service-recovery/">Service recovery</a>
+      <a href="/crew-recognition/">Crew recognition</a>
+      <a href="/pilot/">One-ship pilot</a>
     </nav>
-    <div className="header-actions"><a className="header-cta" href={page === 'pilot' ? pilotContactHref : page === 'contact' ? contactHref : demoHref}>{page === 'pilot' ? 'Request a pilot' : page === 'contact' ? 'Contact' : 'View product demo'} <Arrow /></a><a className="menu-link" href="/integration/">How it works <span className="menu-lines" aria-hidden="true"><i/><i/><i/></span></a></div>
+    <div className="header-actions"><a className="header-cta" href={pilotContactHref}>Request pilot <Arrow /></a><a className="menu-link" href="/integration/">How it works</a></div>
   </header>
 )
 
-const Footer = ({ cruiseOnly = false }: { cruiseOnly?: boolean }) => (
+const Footer = () => (
   <footer className="site-footer">
     <div><strong>TISONIK</strong></div>
-    <p>Guest experience activation for {cruiseOnly ? "cruise lines" : "cruise lines and premium hotels & resorts"}: service recovery, recognition, engagement, discovery and ancillary revenue.</p>
-    <nav className="footer-links" aria-label="Footer navigation"><a href="/">Cruise Lines</a><a href="/hotels/">Hotels &amp; Resorts</a><a href={contactHref}>Contact</a><a href="/imprint/">Imprint</a><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/cookies/">Cookies</a></nav>
+    <p>Private in-voyage service recovery and crew recognition. A product of PlanetHike OÜ.</p>
+    <nav className="footer-links" aria-label="Footer navigation"><a href="/">Cruise lines</a><a href="/hotels/">Hotels &amp; resorts</a><a href="/integration/">How it works</a><a href={contactHref}>Contact</a><a href="/imprint/">Imprint</a><a href="/security/">Security</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/cookies/">Cookies</a></nav>
   </footer>
 )
 
-const Section = ({ id, eyebrow, title, children, crop, reverse = false, alt, shot, shotAlt }: { id: string; eyebrow: string; title: string; children: ReactNode; crop: StoryCrop; reverse?: boolean; alt: string; shot?: string; shotAlt?: string }) => (
-  <section id={id} className={`story-section ${reverse ? 'story-section--reverse' : ''}`}>
-    <div className="story-copy"><p className="eyebrow">{eyebrow}</p><h2>{title}</h2><div className="story-body">{children}</div></div>
-    <figure className={`story-visual story-visual--${crop}`} role="img" aria-label={shot ? `${alt}. ${shotAlt}` : alt}>
-      {shot && <span className="story-phone" aria-hidden="true"><img src={shot} alt="" loading="lazy" width="390" height="843" /></span>}
-    </figure>
-  </section>
-)
-
-const EntityDefinition = ({ cruiseOnly = false }: { cruiseOnly?: boolean }) => (
-  <section className="entity-definition" aria-labelledby="what-is-tisonik">
-    <p className="eyebrow">WHAT TISONIK IS</p>
-    <h2 id="what-is-tisonik">Not another app. One experience layer inside the guest journey you already own.</h2>
-    <p>Tisonik is a white-label guest-experience interaction layer for {cruiseOnly ? "cruise lines" : "cruise lines and premium hotels and resorts"}. It fits into the operator’s existing app or digital guest journey without replacing the booking, property-management or commerce stack. The operator retains control of its brand, inventory, pricing, checkout and payment.</p>
-    <div className="entity-links" aria-label="Tisonik product areas">
-      <a href="/">Cruise lines</a>{!cruiseOnly && <a href="/hotels/">Hotels &amp; resorts</a>}<a href="/service-recovery/">Service recovery</a><a href="/crew-recognition/">Recognition</a><a href="/ancillary-revenue/">Ancillary revenue</a><a href="/integration/">How it works</a><a href="/security/">Security</a>
-    </div>
-  </section>
-)
-
 const buyerFaqs = [
-  ['What is Tisonik?', 'A white-label guest-experience layer for cruise lines. It sits inside your existing cruise app or guest journey and does not replace your booking or commerce systems. You keep your brand, inventory, pricing, checkout and payment.'],
-  ['Where does Tisonik run?', 'The passenger experience runs inside the cruise line’s existing app as a white-label SDK or embedded module. Identity resolution and source actions run on-device, ship-local or in the operator’s systems. Tisonik cloud receives only aggregate KPI reports and non-identifying service-health telemetry.'],
-  ['How do passenger privacy and data residency work?', 'Passenger and crew records stay in your environment and your region. Tisonik receives no names, photos, biometric templates or person-level identifiers, and any group under 20 is suppressed.'],
-  ['How much IT integration is required?', 'One embedded feature connects to scoped host interfaces for launch context, operator-side identity, ship operations, booking outcomes and aggregate reporting. The pilot defines each interface before deployment.'],
-  ['How does a first deployment start?', 'A first cruise pilot starts on one ship. Journeys, integration boundaries and success measures are agreed before launch. After the pilot the line scales, iterates or stops.'],
-  ['What does a pilot cost?', 'Pilot usage is $5 per guest per voyage, excluding taxes. Onboarding is scoped and charged separately, never included in the per-guest rate. Pilot terms are agreed in a written agreement; pricing after the pilot is agreed with each ship.'],
-  ['What happens when ship connectivity is limited?', 'Core actions run on the device and ship-local services, so the public internet is not needed for every interaction. Approved aggregate reports sync when the link returns.'],
-  ['How does Tisonik pass cybersecurity and vendor review?', 'Vendor review uses the controls on the security page: signed requests, tenant separation, role-based access, replay protection, allow-listed aggregate schemas and body-free analytics logs. We complete your security questionnaire and sign a data-processing agreement with each operator before go-live.'],
-  ['How are anonymous passenger vibes, safety and minors handled?', 'Adults only. Children cannot send, receive or be matched. The operator resolves the receiver and returns no name, each sender is capped at five a sailing day, the capture is discarded after matching, and compliments arrive without the sender’s identity or exact time.'],
-  ['Can passengers choose to connect?', 'Yes, through the separate VConnect flow—not by replying to an Anonymous Vibe. An adult may send one predefined connection request per sailing day. The recipient can accept, decline, block or report; the requester receives an update only after acceptance. Thereafter, both passengers can use prepared public-venue, activity and time options. Free text, cabins, room numbers, live location and dating-oriented prompts are excluded.'],
-  ['Does Anonymous Vibe require a second consent screen?', 'No. The cruise line can include Tisonik recognition as a clearly stated purpose in its adult boarding imaging enrolment. Adults who accept are enrolled once for that sailing and are not interrupted again when using Anonymous Vibe; those who decline or opt out are excluded from matching.'],
-  ['Can the cruise line publish passenger rankings or identities?', 'No. Top Five uses dense score positions and the result is private. Only the passenger can choose to share their own Vibe Card. Event RSVPs show a count by default; chosen name/image visibility is a separate passenger choice limited to confirmed attendees.'],
-  ['Does crew recognition become employee ranking?', 'No public leaderboard or passenger-facing crew rating is created. Identity verification stays operator-side, recognition uses prepared positive reasons, and employment decisions remain solely with the cruise line.'],
-  ['Will this create additional operational workload?', 'Prepared response blocks, routing rules and priority states turn activity into structured operational signals instead of another free-text inbox.'],
-  ['Can the revenue attribution be trusted?', 'Your systems resolve bookings and send signed confirmed, cancelled, refunded and net-value totals. Tisonik does not rely on self-reported clicks and never receives booking references.'],
-  ['Who controls the brand and published ratings?', 'The cruise line controls the feature name, co-branding, placement and whether any aggregate event rating is published.'],
-  ['Does the cruise line retain ownership and avoid lock-in?', 'Yes. You keep identity, commerce and every source record. Tisonik can be removed without migrating a passenger or biometric database from us.'],
+  ['Where does Tisonik run?', 'The focused pilot is designed for the guest’s mobile browser, reached through a cabin or dining QR code. There is no mandatory guest-app release or PMS connection. The operator must approve the access model, onboard connectivity and security before deployment.'],
+  ['How are crew members matched?', 'The first pilot uses a property-approved roster and department selection, with the guest confirming their choice. No facial recognition, photographs or badge-image matching are required.'],
+  ['How do passenger privacy and data residency work?', 'The operator controls source records, role access and retention. Private recovery submissions are routed only to authorized teams. Agree the data-processing and storage arrangements before go-live; aggregate reporting remains subject to the established privacy boundaries.'],
+  ['What happens when ship connectivity is limited?', 'The browser flow must be tested over the ship’s actual Wi-Fi or approved local network. Offline and reconnect behavior, safe retry and delivery acknowledgements are checked before launch. Real-time delivery cannot be guaranteed without a connection.'],
+  ['How quickly can a ship go live?', 'The target is 48 hours after the operator approves the configuration, roster, connectivity and QR placement. We confirm feasibility and the actual delivery date in the pilot agreement.'],
+  ['What does the pilot cost?', 'Proposed flat fee: $3,500 for 30 days on one vessel, up to four sailings. Shipping, taxes, configuration, operator-approved scope and support terms are confirmed before a purchase commitment.'],
+  ['Does the cruise line retain ownership and avoid lock-in?', 'Yes. The operator retains its brand and controls its source records and operational decisions. There is no mandatory app or commerce migration for the starting pilot.'],
+  ['Can we guarantee a lift in NPS?', 'No. We agree a baseline, compare response and resolution measures, and review post-voyage survey trends where comparable data exists. The pilot measures the results; it does not promise them.'],
+  ['Does this replace onboard emergency procedures?', 'No. Medical, safety, security and other urgent concerns must use the vessel’s designated emergency or assistance channels. Service recovery handles ordinary hospitality issues, not emergencies.'],
 ]
 
 const faqStructuredData = JSON.stringify({
@@ -210,96 +55,79 @@ const faqStructuredData = JSON.stringify({
   mainEntity: buyerFaqs.map(([question, answer]) => ({ '@type': 'Question', name: question, acceptedAnswer: { '@type': 'Answer', text: answer } })),
 })
 
-const BuyerReadiness = ({ schema = true }: { schema?: boolean }) => <section className="buyer-readiness" aria-labelledby="buyer-readiness-title">{schema && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqStructuredData }}/>}<p className="eyebrow">FAQs</p><h2 id="buyer-readiness-title">Frequently asked questions about Tisonik.</h2><div className="buyer-readiness-grid">{buyerFaqs.map(([question,answer],index)=><details key={question} open={index===0}><summary><span>{String(index+1).padStart(2,'0')}</span><h3>{question}</h3><i aria-hidden="true">+</i></summary><p>{answer}</p></details>)}</div></section>
+const BuyerReadiness = () => <section className="buyer-readiness" aria-labelledby="buyer-readiness-title"><script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqStructuredData }}/><p className="eyebrow">FAQ</p><h2 id="buyer-readiness-title">Frequently asked questions about Tisonik.</h2><div className="buyer-readiness-grid">{buyerFaqs.map(([question,answer],index)=><details key={question} open={index===0}><summary><span>{String(index+1).padStart(2,'0')}</span><h3>{question}</h3><i aria-hidden="true">+</i></summary><p>{answer}</p></details>)}</div></section>
 
-// The first thing on the homepage: Tisonik and four promises, readable before any video plays, beside a silent film.
-// The film and the crew photo share one frame. The film starts by itself unless the visitor prefers reduced motion, and can always be paused.
-const filmHooks: [string, string][] = [
-  ['No new app required.', 'Works inside the app you already have, or from the card on any phone.'],
-  ['A welcome that becomes a keepsake.', 'Cruise Director greeting on day one. Cruise highlights are added to the same welcome code.'],
-  ['Offers at the right moment.', 'For example: “Your friend Dee is going. 3 places left.”'],
-  ['Hear it before the review.', 'Five short questions the day before guests leave, pushed by your Cruise Director and animation team. You can still fix it.'],
-]
-const filmAlt = 'A card on the bed, a welcome from the Cruise Director, a friend going to dinner with three places left, a show rated as it ends, crew thanked by name, and a low score reaching the desk.'
-
-const HomeFilm = () => {
-  const [playing, setPlaying] = useState(false)
-  const video = useRef<HTMLVideoElement>(null)
-  useEffect(() => {
-    const element = video.current
-    if (!element || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    element.play().catch(() => {})
-  }, [])
-  const toggle = () => {
-    const element = video.current
-    if (!element) return
-    if (element.paused) element.play().catch(() => {})
-    else element.pause()
-  }
-  return <section className="film-top" aria-label="What Tisonik does">
-    <div className="film-hero">
-      <h1>Transform guest experiences. <span>Grow ancillary revenue.</span></h1>
-      <p className="hero-positioning">Not another app for guests to download.</p>
+const FlowPreview = () => {
+  const [view, setView] = useState<'guest'|'crew'>('guest')
+  const [selected, setSelected] = useState('')
+  const [sent, setSent] = useState(false)
+  const [acknowledged, setAcknowledged] = useState(false)
+  const choose = (next: 'guest'|'crew') => {setView(next);setSelected('');setSent(false);setAcknowledged(false)}
+  return <section id="guest-flow" className="focus-demo" aria-labelledby="guest-flow-title">
+    <div className="focus-demo-copy"><p className="eyebrow">TRY THE GUEST EXPERIENCE</p><h2 id="guest-flow-title">A few taps can change the rest of a voyage.</h2><p>Try both pilot journeys using fictional examples. This illustration sends nothing to a real vessel or crew member.</p>
+      <div className="focus-tabs" role="group" aria-label="Choose example"><button type="button" aria-pressed={view==='guest'} onClick={()=>choose('guest')}>Flag an issue</button><button type="button" aria-pressed={view==='crew'} onClick={()=>choose('crew')}>Thank crew</button></div>
     </div>
-    <figure className="film-frame">
-      <video ref={video} muted loop playsInline preload="metadata" poster="/media/tisonik-film-cruise-poster-v4.jpg" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} aria-label={filmAlt}>
-        <source src="/media/tisonik-film-cruise-v5.webm" type="video/webm" />
-      </video>
-      <button type="button" className="film-toggle" onClick={toggle}>{playing ? 'Pause film' : 'Play film'}</button>
-    </figure>
-    <ul className="film-hooks">{filmHooks.map(([line]) => <li key={line}><i aria-hidden="true" /><strong>{line}</strong></li>)}</ul>
-    <section className="hero-after" aria-labelledby="hero-after-title">
-      <p id="hero-after-title" className="hero-after-copy">Personalise interactions. Recognise excellence. Recover issues earlier. Surface relevant experiences.</p>
-      <div className="pilot-actions">
-        <a className="pilot-link" href={demoHref}>VIEW CRUISE PRODUCT DEMO <Arrow /></a>
-      </div>
-    </section>
+    <div className="focus-phone">
+      <div className="focus-demo-top"><strong>YOUR VOYAGE</strong><small>EXAMPLE ONLY</small></div>
+      <h3>{view==='guest'?'How can we make today better?':'Who made your voyage special?'}</h3>
+      {!sent?<><div className="focus-choices" role="group" aria-label={view==='guest'?'Choose issue category':'Choose crew department'}>{(view==='guest'?['Cabin comfort','Dining','Housekeeping','Guest services']:['Stateroom team','Dining team','Bar team','Expedition team']).map(item=><button type="button" key={item} aria-pressed={selected===item} onClick={()=>setSelected(item)}>{item}</button>)}</div><button className="focus-submit" type="button" disabled={!selected} onClick={()=>setSent(true)}>{view==='guest'?'Send privately':'Send thanks'}</button></>:<p role="status" className="focus-status">{view==='guest'?'Example: your concern is in the guest-relations queue.':'Example: your appreciation has been recorded.'}</p>}
+    </div>
+    <div className="focus-operator"><div className="focus-demo-top"><strong>HOTEL OPERATIONS</strong><small>SIMULATED INBOX</small></div>
+      <h3>{view==='guest'?'Service recovery queue':'Crew recognition'}</h3>
+      {!sent?<p>Try sending an example from the guest panel.</p>:<div className="focus-record"><small>{view==='guest'?(acknowledged?'ACKNOWLEDGED':'NEW · PRIVATE ISSUE'):'POSITIVE RECOGNITION'}</small><strong>{selected}</strong><p>{view==='guest'?'Example issue routed to the responsible team.':'Example appreciation included in the crew briefing.'}</p>{view==='guest'&&!acknowledged&&<button className="focus-submit" type="button" onClick={()=>setAcknowledged(true)}>Acknowledge example</button>}</div>}
+      <p className="focus-demo-note">No guest data or real enquiries are collected in this preview.</p>
+    </div>
   </section>
 }
 
-// Savings calculator: ported 1:1 from the tisonik-newhp page. Markup in savings-calculator.html, styles scoped to #calculator, logic in /savings-calculator.js.
-const SavingsCalculator = () => {
-  useEffect(() => {
-    if (document.getElementById("savings-calculator-js")) return
-    const script = document.createElement("script")
-    script.id = "savings-calculator-js"; script.src = "/savings-calculator.js"; script.async = true
-    document.body.appendChild(script)
-  }, [])
-  return <section className="band stone" id="calculator" dangerouslySetInnerHTML={{ __html: savingsCalculatorHtml }} />
+const PilotOffer = ({ onPilotPage=false }: {onPilotPage?:boolean}) => (
+  <section className="focus-pilot" id="pilot" aria-labelledby="pilot-offer-title">
+    <div><p className="eyebrow">SINGLE-SHIP VALIDATION PILOT</p><h2 id="pilot-offer-title">One ship. Thirty days. Two measurable outcomes.</h2><p>Designed for Directors of Hotel Operations and Guest Experience at expedition, river and boutique cruise operators. Guest Relations owns recovery; onboard HR and the Hotel Director own recognition. Agree a baseline and measure actual outcomes.</p></div>
+    <article className="focus-price"><p className="eyebrow">PROPOSED FLAT PILOT FEE</p><strong>$3,500</strong><p>30 days · one vessel · up to four sailings</p><ul><li>Branded cabin and dining QR materials (scope confirmed in proposal)</li><li>Private recovery alerts and authorized team inbox</li><li>Manual or simple crew roster and recognition reporting</li><li>Onboarding target: 48 hours after readiness approval</li><li>Measurement readout: response, resolution, guest confirmation and crew appreciation</li></ul>
+    <p className="focus-demo-note">No promised NPS lift or guaranteed launch date. Confirm connectivity, printing, shipping, security, support and final agreement before payment.</p><a className="pilot-button pilot-button--primary" href={onPilotPage?'#contact':pilotContactHref}>Book a 15-minute pilot walkthrough <Arrow /></a></article>
+  </section>
+)
+
+const FeatureSection = ({kind}: {kind:'recovery'|'crew'}) => {
+  const recovery = kind==='recovery'
+  return <section className={'focus-feature'+(recovery?'':' focus-feature--reverse')} id={recovery?'service-recovery':'crew-recognition'}>
+    <img src={recovery?'/media/cruise-family-recovery.jpg':'/media/cruise-candid-crew.jpg'} alt={recovery?'Cruise team member helping a family on board':'Cruise hospitality crew at the end of their shift'} loading="lazy" />
+    <div><p className="eyebrow">{recovery?'01 / REAL-TIME SERVICE RECOVERY':'02 / CREW RECOGNITION'}</p><h2>{recovery?'Fix the problem before the guest leaves.':'Make outstanding service visible.'}</h2><p>{recovery?'Give guests a private way to report ordinary cabin, dining or service problems. Route the issue to the right team, acknowledge it, resolve it and ask whether the fix helped.':'Guests select the department and crew member from an operator-approved roster and leave a short thank-you. The crew and their managers can see the recognition without a public leaderboard or automated employment decisions.'}</p>
+    <ul><li>{recovery?'Private issue category and approved location context':'Select from a simple roster, no facial recognition'}</li><li>{recovery?'Authorized guest-relations inbox and prioritization':'Prepared, positive recognition reasons'}</li><li>{recovery?'Track response, resolution and guest confirmation':'Team-level briefing and appreciation trends'}</li></ul>
+    <a className="pilot-link" href={recovery?'/service-recovery/':'/crew-recognition/'}>Explore {recovery?'service recovery':'crew recognition'} <Arrow /></a></div>
+  </section>
 }
 
-const Home = () => (
-  <>
-    <HomeFilm />
-    <section className="quiet-proof" aria-label="Tisonik for cruise lines">
-      <p className="eyebrow">ONE EXPERIENCE LAYER · BUILT FOR CRUISE</p>
-      <div className="proof-grid proof-grid--two">
-        <article><strong>Cruise lines</strong><span>Experience, recognition, recovery, engagement, onboard revenue.</span><a className="pilot-link" href="#passenger-experience">Explore cruise <Arrow /></a></article>
-        <article><strong>Controlled pilots</strong><span>One ship. Measures agreed first. Then scale, iterate or stop.</span></article>
-      </div>
-    </section>
-    <section id="how-it-works" className="home-steps" aria-labelledby="home-steps-title">
-      <p className="eyebrow">HOW IT WORKS</p>
-      <h2 id="home-steps-title">One card. The whole voyage.</h2>
-      <ol className="home-steps-list">
-        <li><span>01 · On arrival</span><h3>A welcome on the bed</h3><p>Guests scan the card and see a message from your Cruise Director.</p></li>
-        <li><span>02 · Between</span><h3>Thank, flag, discover</h3><p>Guests thank crew, flag issues, answer a quick question and see relevant offers.</p></li>
-        <li><span>03 · On departure</span><h3>A keepsake in your brand</h3><p>Voyage highlights are added to the same card.</p></li>
-      </ol>
-    </section>
-    <Section id="passenger-experience" eyebrow="PASSENGER EXPERIENCE" title="Make the app feel more alive." crop="passenger" alt="Multicultural cruise passengers of different ages relaxing together" shot="/media/portal-welcome.jpg" shotAlt="The guest page: a welcome from the Cruise Director, then a show the guest has just seen, ready to rate with one tap"><p>Relevant reasons to interact, without feeling busy or pushy.</p></Section>
-    <Section id="crew-recognition" eyebrow="CREW RECOGNITION" title="Let great service be seen." crop="crew" alt="Diverse cruise crew members sharing a candid end-of-shift moment" reverse shot="/media/portal-crew-recognition.jpg" shotAlt="The guest page: a crew member chosen, two preset reasons picked, ready to send"><p>A thank-you the crew member and the operator can see.</p></Section>
-    <Section id="service-recovery" eyebrow="SERVICE RECOVERY" title="Fix it while it still matters." crop="recovery" alt="Cruise crew member returning a child’s toy beside their parent" shot="/media/portal-service-recovery.jpg" shotAlt="The guest page: a low stateroom score, answered with thanks and a promise that the team has been told"><p>Guests flag a problem privately. You respond before the sailing ends.</p></Section>
-    <Section id="engagement" eyebrow="LIVE EXPERIENCE FEEDBACK" title="Improve events while the sailing is still underway." crop="engagement" alt="Multigenerational passengers enjoying an inclusive deck activity" reverse shot="/media/portal-live-rating.jpg" shotAlt="The guest page: Just finished, how was the evening show, five one-tap answers"><p>Three to five quick questions after a live event. The cruise line decides what is published.</p></Section>
-    <Section id="ancillary-revenue" eyebrow="ANCILLARY REVENUE" title="Make relevance commercial." crop="revenue" alt="A multicultural family choosing an onboard experience together" shot="/media/portal-offers-keepsake.jpg" shotAlt="The guest page: Chef table dinner, your friend Dee is going, 3 places left, and a button to hold a place"><p>Relevant offers, in the guest&apos;s flow. Checkout and payment stay with you.</p></Section>
-    <Section id="keepsake" eyebrow="THE KEEPSAKE · LESS PAPER" title="Less disposable print. A keepsake that lasts." crop="keepsake" alt="A UNIKMO card standing on a made-up cabin bed" reverse><p>One card can take the place of much of the printed material. Highlights go onto the same code. Branded to your line. <a href="#pilot">Talk to us</a>.</p></Section>
-    <SavingsCalculator />
+const IntegrationSummary = () => <section className="home-steps" id="how-it-works" aria-labelledby="steps-title"><p className="eyebrow">BROWSER-FIRST DEPLOYMENT</p><h2 id="steps-title">No mandatory app integration on day one.</h2><ol className="home-steps-list"><li><span>01 / Prepare</span><h3>Set the ship up.</h3><p>Agree crew roster, designated team, QR placement, guest access and connectivity.</p></li><li><span>02 / Scan</span><h3>Open in a browser.</h3><p>Cabin and dining QR entry is the proposed first deployment. No app-download requirement.</p></li><li><span>03 / Act</span><h3>Close the loop.</h3><p>Route private concerns and crew recognition to authorized teams. Check what changed before disembarkation.</p></li></ol><p className="focus-connectivity">48-hour setup is a pilot target, not a promise. We validate ship Wi-Fi, QR authorization and delivery before going live. Emergency procedures remain with the operator.</p></section>
 
-    <section className="quiet-proof"><p className="eyebrow">BUILT TO FIT THE CRUISE JOURNEY</p><div className="proof-grid"><article><strong>Inside your app</strong><span>No new destination for the guest.</span></article><article><strong>Feedback while you can act</strong><span>Event ratings reach leaders during the sailing.</span></article><article><strong>Revenue without identity</strong><span>Booking value is attributed without passenger names.</span></article></div></section>
-    <BuyerReadiness />
-    <section id="pilot" className="pilot-section"><p className="eyebrow">ONE SHIP. THE COMPLETE EXPERIENCE.</p><h2>Pilot it inside the cruise app guests already use.</h2><div className="pilot-actions"><a className="pilot-button pilot-button--primary" href={pilotContactHref}>Request a pilot <Arrow /></a><a className="pilot-button pilot-button--secondary" href={demoHref}>View product demo <Arrow /></a></div></section>
-  </>
-)
+const HotelConnection = () => <section className="focus-hotel-link"><div><p className="eyebrow">ALSO FOR LUXURY HOSPITALITY</p><h2>At sea or on shore, the guest comes first.</h2><p>Our existing hotel and resort guest experience is still available. UNIKMO provides the optional welcome and keepsake card; Tisonik connects guests to in-stay support and recognition.</p></div><div className="pilot-actions"><a className="pilot-button" href="/hotels/">Hotels &amp; resorts <Arrow /></a><a className="pilot-button pilot-button--secondary" href={UNIKMO_HOTEL_URL}>Explore UNIKMO <Arrow /></a></div></section>
+
+const Home = () => <>
+  <section className="focus-hero">
+    <div className="focus-hero-copy"><p className="eyebrow">IN-VOYAGE SERVICE RECOVERY &amp; CREW RECOGNITION</p><h1>Catch onboard friction before it becomes <span>a bad review.</span></h1><p>Give guests an easy, private way to flag a concern or thank exceptional crew while they are still on board. Built for boutique, river and expedition cruises.</p><div className="pilot-actions"><a className="pilot-button pilot-button--primary" href={pilotContactHref}>Launch a one-ship pilot <Arrow /></a><a className="pilot-button pilot-button--secondary" href="#guest-flow">Try the guest flow <Arrow /></a></div></div>
+    <figure className="focus-hero-visual"><img src="/media/cruise-family-recovery.jpg" alt="Cruise hospitality team member helping a family during their voyage" width="1200" height="800" /></figure>
+  </section>
+  <section className="quiet-proof" aria-label="Pilot at a glance"><div className="proof-grid focus-proof"><article><strong>Browser-first</strong><span>Start with cabin and dining QR access; no mandatory app or PMS integration.</span></article><article><strong>One ship · 30 days</strong><span>Two outcomes, not a fleet-wide IT implementation.</span></article><article><strong>Private, actionable signals</strong><span>Guest concerns and crew appreciation reach designated teams.</span></article></div></section>
+  <section className="focus-problem"><p className="eyebrow">PROTECT THE EXPERIENCE BEFORE DISEMBARKATION</p><h2>By the time the survey arrives, the voyage is over.</h2><p>A warm cabin, slow dinner service or missed request is easier to put right on day two than after checkout. Give guests a discreet route to let the team know, and give managers the opportunity to act.</p></section>
+  <FeatureSection kind="recovery"/><FeatureSection kind="crew"/><FlowPreview/><IntegrationSummary/><PilotOffer/><BuyerReadiness/><HotelConnection/>
+</>
+
+const FeatureDetail = ({page}: {page:'crew'|'recovery'|'dashboard'}) => {
+  const recovery=page==='recovery', crew=page==='crew'
+  const title=recovery?'Resolve issues while there is still time.':crew?'Let your crew know their work matters.':'Measure the outcomes that matter.'
+  const intro=recovery?'A cabin or dining concern reaches guest relations privately. The pilot measures acknowledgement, resolution and guest confirmation.':crew?'Give guests a browser-based roster to recognize exceptional service. Photos and facial matching are not required for the first pilot.':'Use the operator’s own baseline and pilot data to measure acknowledgement time, resolution, reopened issues and recognition. Post-voyage survey comparisons are exploratory, not a guaranteed NPS lift.'
+  return <><section className="detail-hero"><p className="eyebrow">{recovery?'SERVICE RECOVERY':crew?'CREW RECOGNITION':'PILOT MEASUREMENT'}</p><h1>{title}</h1><p className="detail-intro">{intro}</p></section>{page==='dashboard'?<PilotOffer/>:<FeatureSection kind={recovery?'recovery':'crew'}/>}<FlowPreview/><section className="detail-next"><h2>Start with one vessel.</h2><a href={pilotContactHref} className="pilot-button">Request a pilot <Arrow /></a></section></>
+}
+
+const DetailPage = ({page}: {page:Exclude<PageKey,'home'>}) => {
+  if(page==='pilot')return <><PilotOffer onPilotPage/><PilotContactForm mode="pilot"/></>
+  if(page==='contact')return <PilotContactForm mode="contact"/>
+  if(page==='security')return <><SecurityPage/><section className="detail-next"><h2>Review the focused pilot with us.</h2><a href={pilotContactHref} className="pilot-button">Request a pilot <Arrow/></a></section></>
+  if(page==='integration')return <><section className="detail-hero"><p className="eyebrow">HOW IT WORKS</p><h1>One browser-based guest flow. One authorized team inbox.</h1><p className="detail-intro">The pilot is designed for cabin and dining QR codes without modifying the cruise app. Existing UNIKMO and hotel guest-card integrations remain available.</p></section><IntegrationSummary/><FlowPreview/><HotelConnection/><BuyerReadiness/></>
+  if(page==='hospitality')return <><section className="detail-hero"><p className="eyebrow">TISONIK &amp; UNIKMO</p><h1>Exceptional hospitality, from welcome to farewell.</h1><p className="detail-intro">Tisonik focuses the cruise pilot on private service recovery and crew recognition. UNIKMO supports the optional welcome and keepsake experience for luxury hospitality.</p></section><HotelConnection/><PilotOffer/></>
+  if(page==='archived')return <><section className="detail-hero"><p className="eyebrow">OUR FOCUSED CRUISE OFFER</p><h1>Start with service recovery and crew recognition.</h1><p className="detail-intro">This broader experience capability is not in our starting cruise pilot. Existing operator configurations are not affected.</p><div className="pilot-actions"><a href="/" className="pilot-button">Explore the focused offer <Arrow/></a><a href="/hotels/" className="pilot-button">Hotels &amp; resorts <Arrow/></a></div></section><PilotOffer/></>
+  return <FeatureDetail page={page}/>
+}
 
 const PilotContactForm = ({ mode = 'pilot' }: { mode?: 'pilot' | 'contact' }) => {
   const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'error'>(new URLSearchParams(window.location.search).get('sent') === '1' ? 'sent' : 'idle')
@@ -345,72 +173,23 @@ const PilotContactForm = ({ mode = 'pilot' }: { mode?: 'pilot' | 'contact' }) =>
   }
   const isGeneral = mode === 'contact'
   return <section id="contact" className="contact-form-section" aria-labelledby="pilot-contact-title">
-    <div className="contact-form-copy"><p className="eyebrow">{isGeneral ? 'CONTACT TISONIK' : 'REQUEST A PILOT'}</p><h1 id="pilot-contact-title">{isGeneral ? 'Tell us what you need.' : 'Plan a complete one-ship Tisonik pilot.'}</h1><p>{isGeneral ? 'Use the secure form for product, partnership, privacy or enterprise enquiries. We’ll respond directly to the work email you provide. PlanetHike OÜ, Järvevana tee 9, 11314 Tallinn, Estonia.' : 'You have seen the product. Tell us about your existing app, target ship and timing, and we’ll respond personally about a complete one-ship pilot.'}</p><div className="contact-confidence"><span>Secure contact form</span><span>Direct personal response</span><span>No mailing list</span></div>{isGeneral && <p>Cruise pilots: <a href="/pilot/#contact">request a one-ship pilot</a>. Hotel and resort pilots: <a href="/resort-pilot/#contact">book a live demo or discuss one property</a>.</p>}</div>
+    <div className="contact-form-copy"><p className="eyebrow">{isGeneral ? 'CONTACT TISONIK' : 'REQUEST A PILOT'}</p><h1 id="pilot-contact-title">{isGeneral ? 'Tell us what you need.' : 'Plan a one-ship, 30-day pilot.'}</h1><p>{isGeneral ? 'Use the secure form for product, partnership, privacy or enterprise enquiries. We’ll respond directly to the work email you provide. PlanetHike OÜ, Järvevana tee 9, 11314 Tallinn, Estonia.' : 'Tell us about your vessel, guest-relations team, ship connectivity and preferred sailings. We will confirm the scope, fit and onboarding before any commitment.'}</p><div className="contact-confidence"><span>Secure contact form</span><span>Direct personal response</span><span>No mailing list</span></div>{isGeneral && <p>Cruise pilots: <a href="/pilot/#contact">request a one-ship pilot</a>. Hotel and resort pilots: <a href="/resort-pilot/#contact">book a live demo or discuss one property</a>.</p>}</div>
     {status === 'sent'
       ? <div className="pilot-contact-form" role="status" aria-live="polite"><p className="form-success">Thank you. Your Tisonik enquiry is safely recorded. We’ll reply personally.</p></div>
       : <form className="pilot-contact-form" onSubmit={submitEnquiry}>
       {status === 'error' && <p className="form-error" role="alert">{errorMessage || 'The secure form is temporarily unavailable.'} Please try again later.</p>}
       <label>Work email<input required name="email" type="email" autoComplete="email" placeholder="name@cruiseline.com" /></label>
-      <div className="contact-form-row"><label>Name<input required name="name" autoComplete="name" placeholder="Your name" /></label><label>Role<input name="role" autoComplete="organization-title" placeholder="Guest Experience, Digital…" /></label></div>
+      <div className="contact-form-row"><label>Name<input required name="name" autoComplete="name" placeholder="Your name" /></label><label>Role<input name="role" autoComplete="organization-title" placeholder="Hotel Operations, Guest Experience…" /></label></div>
       <label>{isGeneral ? 'Company or organisation' : 'Cruise line or company'}<input required name="company" autoComplete="organization" placeholder="Organisation" /></label>
-      <label>{isGeneral ? 'How can we help?' : 'What should we know about your current app or pilot?'}<textarea required name="message" rows={3} maxLength={4000} placeholder={isGeneral ? 'Product, partnership, privacy or enterprise enquiry…' : 'Current cruise app, target ship or sailing, integration priorities, timing…'} /></label>
+      <label>{isGeneral ? 'How can we help?' : 'Which ship, sailings and service issues should we focus on?'}<textarea required name="message" rows={3} maxLength={4000} placeholder={isGeneral ? 'Product, partnership, privacy or enterprise enquiry…' : 'Vessel, planned sailings, guest-relations routing, onboard connection…'} /></label>
       <label className="form-consent"><input required type="checkbox" name="privacy_consent" value="yes" /><span>I agree that PlanetHike OÜ may use these details to respond to my enquiry, as described in the <a href="/privacy/">privacy policy</a>.</span></label>
       <button className="pilot-button contact-submit" type="submit" disabled={status === 'sending'}>{status === 'sending' ? 'Sending securely…' : isGeneral ? <>Send enquiry <Arrow /></> : <>Request a pilot conversation <Arrow /></>}</button>
     </form>}
   </section>
 }
 
-const hospitalityRows: [string, string, string][] = [
-  ['Welcome from', 'The Cruise Director', 'The General Manager'],
-  ['Offers', '“Your friend Dee is going. 3 places left.”', '“Tonight’s tasting menu. 5 places left.” Guests never see each other.'],
-  ['Hearing it early', 'Five short questions the day before guests leave, pushed by your Cruise Director and animation team', 'Events rated the moment they end; a low score reaches reception straight away'],
-  ['The keepsake', 'Cruise highlights added to the same welcome code by our cruise media team', 'A card guests take home, with the welcome behind it'],
-  ['Where to start', 'One ship', 'One property'],
-]
-
-const sharedPromises: [string, string][] = [
-  ['No new app required.', 'Works inside the app you already have, or from the card on any phone.'],
-  ['A welcome that becomes a keepsake.', 'A greeting on day one, on a card guests can keep.'],
-  ['Offers that sell themselves.', 'Places left, shown at the moment they matter.'],
-  ['Hear it before the review.', 'Find out what guests think while you can still fix it.'],
-]
-
-const HospitalityPage = () => <>
-  <section className="detail-hero hosp-hero"><p className="eyebrow">ONE EXPERIENCE LAYER · TWO HOSPITALITY ENVIRONMENTS</p><h1>One guest experience layer for cruise lines and hotels.</h1><p className="detail-intro">A UNIKMO card opens a Tisonik guest page: a welcome, offers, ratings and thanks, with no new app required. The same layer, set up for a ship or for a property.</p></section>
-  <section className="hosp-films" aria-label="The Tisonik films">
-    {([['Cruise lines', 'cruise', '/', 'Explore cruise'], ['Hotels & resorts', 'hotel', '/hotels/', 'Explore hotels']] as const).map(([name, key, href, cta]) => <article key={key}>
-      <video muted loop playsInline controls preload="none" poster={`/media/tisonik-film-${key}-poster-${key === 'cruise' ? 'v4' : 'v3'}.jpg`} aria-label={`The Tisonik film for ${name.toLowerCase()}`}><source src={`/media/tisonik-film-${key}-${key === 'cruise' ? 'v5' : 'v3'}.webm`} type="video/webm" /></video>
-      <h2>{name}</h2><a className="pilot-link" href={href}>{cta.toUpperCase()} <Arrow /></a>
-    </article>)}
-  </section>
-  <section className="quiet-proof"><p className="eyebrow">THE SAME FOUR PROMISES</p><div className="proof-grid">{sharedPromises.map(([line, more]) => <article key={line}><strong>{line}</strong><span>{more}</span></article>)}</div></section>
-  <section className="hosp-compare" aria-labelledby="hosp-compare-title"><p className="eyebrow">WHERE THEY DIFFER</p><h2 id="hosp-compare-title">Set up for how each place actually works.</h2>
-    <div className="hosp-table" role="table"><div role="row" className="hosp-head"><span role="columnheader" /><span role="columnheader">Cruise</span><span role="columnheader">Hotel</span></div>{hospitalityRows.map(([label, cruise, hotel]) => <div role="row" key={label}><strong role="rowheader">{label}</strong><span role="cell">{cruise}</span><span role="cell">{hotel}</span></div>)}</div>
-    <p className="hosp-custom">UNIKMO cards can be customised to your brand. <a href={contactHref}>Talk to us</a>.</p>
-  </section>
-  <section className="pilot-section"><p className="eyebrow">START SMALL</p><h2>One ship, or one property.</h2><p>Define the guest journeys and success measures first. Then scale, iterate or stop.</p><div className="pilot-actions"><a className="pilot-button pilot-button--primary" href={pilotContactHref}>See the one-ship pilot <Arrow /></a><a className="pilot-button" href="/resort-pilot/#contact">Start with one property <Arrow /></a><a className="pilot-link" href={demoHref}>VIEW PRODUCT DEMO <Arrow /></a></div></section>
-</>
-
-const DetailPage = ({ page }: { page: Exclude<PageKey, 'home'> }) => {
-  if (page === 'security') return <><SecurityPage /><section className="detail-next"><p className="eyebrow">THE CONNECTED PRODUCT</p><h2>See how this fits into the complete Tisonik experience.</h2><a className="pilot-button" href={demoHref}>View product demo <Arrow /></a></section></>
-  if (page === 'integration') {
-    const cruise = details.integration
-    return <><HowItWorksPage cruiseDetail={<><section className="detail-facts" id="details">{cruise.facts.map((fact,index)=><article key={fact.title}><span>0{index+1}</span><h3>{fact.title}</h3><p>{fact.body}</p></article>)}</section>{cruise.note && <p className="architecture-note">{cruise.note}</p>}<BuyerReadiness schema={false} /></>} /><section className="detail-next"><p className="eyebrow">THE CONNECTED PRODUCT</p><h2>See how this fits into the complete Tisonik experience.</h2><a className="pilot-button" href={demoHref}>View product demo <Arrow /></a></section></>
-  }
-  if (page === 'hospitality') return <HospitalityPage />
-  if (page === 'pilot') return <PilotContactForm mode="pilot" />
-  if (page === 'contact') return <PilotContactForm mode="contact" />
-  const detail = details[page]
-  return <>
-    <section className="detail-hero"><p className="eyebrow">{detail.eyebrow}</p><h1>{detail.title}</h1><p className="detail-intro">{detail.intro}</p><figure className={`detail-visual story-visual--${detail.crop}`} role="img" aria-label={detail.alt} /></section>
-    <section className="detail-facts" id="details">{detail.facts.map((fact,index)=><article key={fact.title}><span>0{index+1}</span><h2>{fact.title}</h2><p>{fact.body}</p></article>)}</section>
-    {detail.note && <p className="architecture-note">{detail.note}</p>}
-    <EntityDefinition />
-    <section className="detail-next"><p className="eyebrow">THE CONNECTED PRODUCT</p><h2>See how this fits into the complete Tisonik experience.</h2><a className="pilot-button" href={demoHref}>View product demo <Arrow /></a></section>
-  </>
-}
 
 export default function MarketingSite() {
   const page = pageFromPath(window.location.pathname)
-  return <div className="tisonik-site" data-page={page}><Header page={page} /><main>{page === 'home' ? <Home /> : <DetailPage page={page} />}</main><Footer cruiseOnly={page === 'home'} /></div>
+  return <div className="tisonik-site" data-page={page}><Header/><main>{page === 'home' ? <Home/> : <DetailPage page={page}/>}</main><Footer/></div>
 }
