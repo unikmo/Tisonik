@@ -1,6 +1,6 @@
 # Tisonik — Public Product Reference
 
-Tisonik is a product of PlanetHike OÜ for guest-experience activation in cruise lines and premium hotels and resorts. It is a white-label interaction layer inside an operator's existing digital journey rather than a separate consumer destination.
+Tisonik is a product of PlanetHike OÜ. The starting cruise offer focuses on private service recovery and crew recognition for boutique, expedition and river cruise lines. Existing hotel/resort and enterprise services remain available; broader enterprise cruise capabilities below are not included in the starting pilot.
 
 ## Hotels and resorts
 
@@ -32,7 +32,10 @@ Tisonik is a product of PlanetHike OÜ for guest-experience activation in cruise
 - A resort pilot can start with one property, selected guest journeys, an explicit integration boundary and success measures agreed before launch.
 - Public resort demos use example property content.
 
-## Cruise product areas
+## Starting cruise pilot
+A proposed flat $3,500 one-ship pilot for 30 days (up to four sailings), subject to agreed scope, operator security and privacy approval, shipping and taxes. Browser-first cabin/dining QR entry is the launch design; validate real ship Wi-Fi, guest access and delivery before go-live. No mandatory PMS or app integration. Crew selection is roster-based and does not require facial recognition or photo matching. Measure response, resolution, guest confirmation and crew appreciation. No guaranteed NPS lift or 48-hour deployment until the operator confirms readiness.
+
+## Retained enterprise cruise capabilities (outside the starting pilot)
 
 ### Passenger experience
 - The cruise line may include CruiseConnect recognition as a clearly stated purpose in its adult boarding imaging enrolment. Adults who accept are enrolled once for the sailing with no second Anonymous Vibe confirmation; adults who decline or opt out are excluded from matching.
