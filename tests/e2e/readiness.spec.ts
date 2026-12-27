@@ -114,7 +114,7 @@ test('PlanetHike is the public operator identity and the service-recovery image 
   await expect(page.getByText(/11314 Tallinn, Estonia/).first()).toBeVisible()
   await page.goto('/hotels/')
   const recoveryImage = page.locator('.resort-feature').filter({ hasText: 'SERVICE RECOVERY' }).locator('img')
-  await expect(recoveryImage).toHaveAttribute('src', /photo-1759143545924-beb85b33c0f1/)
+  await expect(recoveryImage).toHaveAttribute('src', '/media/resort-staff.jpg')
   expect(await recoveryImage.getAttribute('src')).not.toContain('photo-1776977507261-81e4ab0dd806')
 })
 
