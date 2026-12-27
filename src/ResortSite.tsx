@@ -3,12 +3,12 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 const Arrow = () => <span aria-hidden="true">→</span>
 
 const resortImages = {
-  hero: 'https://images.unsplash.com/photo-1741316041551-ed5d92b2f14f?auto=format&fit=crop&fm=jpg&q=82&w=2200',
-  pool: 'https://images.unsplash.com/photo-1783931420467-e54029948fc9?auto=format&fit=crop&fm=jpg&q=82&w=1800',
-  staff: 'https://images.unsplash.com/photo-1759143545924-beb85b33c0f1?auto=format&fit=crop&fm=jpg&q=82&w=1800',
-  dining: 'https://images.unsplash.com/photo-1760669348715-b2314a8af89a?auto=format&fit=crop&fm=jpg&q=82&w=1800',
-  spa: 'https://images.unsplash.com/photo-1639162906614-0603b0ae95fd?auto=format&fit=crop&fm=jpg&q=82&w=1800',
-  sunset: 'https://images.unsplash.com/photo-1772064901616-00264a6c4104?auto=format&fit=crop&fm=jpg&q=82&w=1800',
+  hero: '/media/resort-hero.jpg',
+  pool: '/media/resort-pool.jpg',
+  staff: '/media/resort-staff.jpg',
+  dining: '/media/resort-dining.jpg',
+  spa: '/media/resort-spa.jpg',
+  sunset: '/media/resort-sunset.jpg',
 }
 
 const liveDemoHref = '/resort-live-demo/'
