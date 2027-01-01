@@ -1,4 +1,4 @@
-import { createHash, createHmac, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
+import { createHash, createHmac, randomBytes, randomInt, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import { z } from 'zod'
 import { isSameSiteRequest } from './http.mjs'
@@ -44,7 +44,7 @@ export function hashVerificationSecret(value) {
 
 export function createVerificationChallenge() {
   const token = randomBytes(32).toString('base64url')
-  const code = String(randomBytes(4).readUInt32BE(0) % 1_000_000).padStart(6, '0')
+  const code = String(randomInt(0, 1_000_000)).padStart(6, '0')
   return {
     token,
     code,

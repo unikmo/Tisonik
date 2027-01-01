@@ -11,6 +11,8 @@ const firstEnv = (...keys) => {
 export const DEFAULT_SMTP_HOST = 'mail.tisonik.com'
 export const DEFAULT_SMTP_PORT = 465
 export const DEFAULT_MAIL_FROM = 'noreply@tisonik.com'
+export const DEFAULT_MAIL_FROM_FALLBACK = 'hello@tisonik.com'
+export const DEFAULT_SMTP_USER = 'hello@tisonik.com'
 export const DEFAULT_ADMIN_NOTIFY_EMAIL = 'mbanwie@gmail.com'
 
 export const mailTransport = () => {
@@ -25,13 +27,14 @@ export const smtpPort = () => {
   const port = Number(raw || DEFAULT_SMTP_PORT)
   return Number.isInteger(port) && port > 0 && port <= 65535 ? port : DEFAULT_SMTP_PORT
 }
-export const smtpUser = () => firstEnv('SMTP_USER', 'TISONIK_SMTP_USER')
-export const smtpPassword = () => firstEnv('SMTP_PASSWORD', 'TISONIK_SMTP_PASSWORD')
-export const mailFromAddress = () => {
-  const raw = firstEnv('MAIL_FROM', 'TISONIK_ENQUIRY_FROM') || DEFAULT_MAIL_FROM
-  const angled = raw.match(/<([^>]+)>/)
-  return cleanHeader(angled ? angled[1] : raw).toLowerCase() || DEFAULT_MAIL_FROM
+export const smtpUser = () => firstEnv('SMTP_USER', 'TISONIK_SMTP_USER') || DEFAULT_SMTP_USER
+export const smtpPassword = () => firstEnv('SMTP_PASS', 'SMTP_PASSWORD', 'TISONIK_SMTP_PASSWORD')
+const parseAddress = (raw, fallback) => {
+  const angled = String(raw || '').match(/<([^>]+)>/)
+  return cleanHeader(angled ? angled[1] : raw).toLowerCase() || fallback
 }
+export const mailFromAddress = () => parseAddress(firstEnv('MAIL_FROM', 'TISONIK_ENQUIRY_FROM') || DEFAULT_MAIL_FROM, DEFAULT_MAIL_FROM)
+export const mailFromFallbackAddress = () => parseAddress(firstEnv('MAIL_FROM_FALLBACK') || DEFAULT_MAIL_FROM_FALLBACK, DEFAULT_MAIL_FROM_FALLBACK)
 export const mailFromName = () => firstEnv('MAIL_FROM_NAME') || 'Tisonik'
 export const adminNotifyEmail = () => (firstEnv('ADMIN_NOTIFY_EMAIL') || DEFAULT_ADMIN_NOTIFY_EMAIL).toLowerCase()
 
@@ -75,11 +78,19 @@ export function logMailError(scope, error) {
   })
 }
 
-async function sendSmtp({ to, cc, replyTo, subject, text }) {
+export function senderRejected(error) {
+  const code = String(error?.code || '')
+  const responseCode = Number(error?.responseCode) || 0
+  const text = String(error?.response || error?.message || '').toLowerCase()
+  if (code === 'EENVELOPE' || responseCode === 550 || responseCode === 553 || responseCode === 554) return true
+  return /sender|from address|not allowed to send|relay/.test(text) && responseCode >= 500
+}
+
+async function deliverSmtp(fromAddress, { to, cc, replyTo, subject, text }) {
   const { default: nodemailer } = await import('nodemailer')
   const transport = nodemailer.createTransport(smtpOptions())
   const delivery = await transport.sendMail({
-    from: { name: mailFromName(), address: mailFromAddress() },
+    from: { name: mailFromName(), address: fromAddress },
     to,
     ...(cc ? { cc } : {}),
     ...(replyTo ? { replyTo } : {}),
@@ -88,6 +99,18 @@ async function sendSmtp({ to, cc, replyTo, subject, text }) {
   })
   if (!delivery.accepted?.length || delivery.rejected?.length || delivery.pending?.length) {
     throw new Error('smtp_partial_or_unaccepted')
+  }
+}
+
+async function sendSmtp(payload) {
+  const primary = mailFromAddress()
+  try {
+    await deliverSmtp(primary, payload)
+  } catch (error) {
+    const fallback = mailFromFallbackAddress()
+    if (!senderRejected(error) || !fallback || fallback === primary) throw error
+    console.error('mail-sender-fallback', { from: primary, fallback })
+    await deliverSmtp(fallback, payload)
   }
 }
 

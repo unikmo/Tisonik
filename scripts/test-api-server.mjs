@@ -165,7 +165,9 @@ for (const line of envExample.split(/\r?\n/)) {
     MAIL_TRANSPORT: 'smtp',
     SMTP_HOST: 'mail.tisonik.com',
     SMTP_PORT: '465',
+    SMTP_USER: 'hello@tisonik.com',
     MAIL_FROM: 'noreply@tisonik.com',
+    MAIL_FROM_FALLBACK: 'hello@tisonik.com',
     MAIL_FROM_NAME: 'Tisonik',
     ADMIN_NOTIFY_EMAIL: 'mbanwie@gmail.com',
   }
@@ -174,7 +176,7 @@ for (const line of envExample.split(/\r?\n/)) {
 }
 
 const childEnv = { ...process.env, HOST: '127.0.0.1', PORT: '0' }
-for (const key of ['DATABASE_URL', 'PORTAL_SESSION_SECRET', 'UNIKMO_API_SECRET', 'CRON_SECRET', 'RESEND_API_KEY', 'MAILGUN_API_KEY', 'MAILGUN_DOMAIN', 'SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'MAIL_FROM', 'ADMIN_NOTIFY_EMAIL', 'TISONIK_SMTP_HOST', 'TISONIK_SMTP_USER', 'TISONIK_SMTP_PASSWORD', 'TISONIK_ENQUIRY_FROM']) delete childEnv[key]
+for (const key of ['DATABASE_URL', 'PORTAL_SESSION_SECRET', 'UNIKMO_API_SECRET', 'CRON_SECRET', 'RESEND_API_KEY', 'MAILGUN_API_KEY', 'MAILGUN_DOMAIN', 'SMTP_HOST', 'SMTP_USER', 'SMTP_PASS', 'SMTP_PASSWORD', 'MAIL_FROM', 'MAIL_FROM_FALLBACK', 'ADMIN_NOTIFY_EMAIL', 'TISONIK_SMTP_HOST', 'TISONIK_SMTP_USER', 'TISONIK_SMTP_PASSWORD', 'TISONIK_ENQUIRY_FROM']) delete childEnv[key]
 const child = spawn(process.execPath, [path.join(root, 'server/api-server.mjs')], {
   cwd: root,
   env: childEnv,
