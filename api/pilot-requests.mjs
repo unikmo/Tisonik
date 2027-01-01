@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { allowPost, isSameSiteRequest, readJson, sendJson } from './_lib/http.mjs'
 import { adminDatabase } from './_lib/database.mjs'
-import { deliverEnquiryNotification } from './_lib/enquiry-notification.mjs'
+import { queueEnquiryDelivery } from './_lib/enquiry-notification.mjs'
 
 export const enquirySchema = z.object({
   name: z.string().trim().min(2).max(120),
@@ -52,7 +52,7 @@ export default async function handler(request, response) {
       role_title: roleTitle || null,
       consented_at: new Date().toISOString(),
       source_path: sourcePath,
-    }).select('id').single()
+    }).select('id,name,work_email,company,role_title,message,created_at').single()
     if (error) throw error
     console.info('pilot-request-stored', { sourcePath })
     const { error: outboxError } = await database.from('pilot_request_notifications').insert({ pilot_request_id: enquiry.id })
@@ -60,13 +60,8 @@ export default async function handler(request, response) {
       // The enquiry is already durably stored. Notification infrastructure must
       // never turn a successful conversion into a customer-visible failure.
       console.error('pilot-request-notification-queue-failed', outboxError.message)
-    } else {
-      const delivery = await deliverEnquiryNotification(database, enquiry.id)
-      console.info('pilot-request-delivery-result', {
-        configured: delivery.configured,
-        sent: Boolean(delivery.sent),
-      })
     }
+    queueEnquiryDelivery(database, enquiry, sourcePath)
     return sendJson(response, 201, { accepted: true })
   } catch (error) {
     if (error instanceof SyntaxError) return sendJson(response, 400, { error: 'invalid_json' })

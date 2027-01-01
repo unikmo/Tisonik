@@ -60,12 +60,12 @@ export function HowItWorksPage({ cruiseDetail }: { cruiseDetail: ReactNode }) {
   return <>
     <section className="trust-hero">
       <p className="eyebrow">HOW IT WORKS</p>
-      <h1>One card. One guest page. One inbox for your team.</h1>
-      <p className="trust-intro">UNIKMO puts a card in the guest’s hand. Tisonik turns every use of that card into thanks, honest feedback and ratings, and sends each one to the right person while the guest is still with you. Your booking, property and payment systems stay exactly as they are.</p>
+      <h1>One card. One guest page. One inbox.</h1>
+      <p className="trust-intro">UNIKMO puts a card in the guest’s hand. Thanks, feedback and ratings reach the right person during the stay.</p>
       <JumpLinks links={[['#parts', 'The two parts'], ['#journey', 'Guest journey'], ['#who', 'Who sees what'], ['#where', 'Where it applies'], ['#start', 'Getting started'], ['#questions', 'Questions']]} />
     </section>
 
-    <Block id="parts" eyebrow="THE TWO PARTS" title="UNIKMO opens the door. Tisonik runs the room." lead="Two companies, two clearly separated jobs. Keeping them apart is what makes the setup quick and the data question simple.">
+    <Block id="parts" eyebrow="THE TWO PARTS" title="UNIKMO opens. Tisonik runs the stay." lead="Two companies, two jobs. Setup stays quick because the split is clear.">
       <div className="trust-two">
         <article>
           <small>UNIKMO · THE CARD</small>
@@ -229,8 +229,8 @@ export function SecurityPage() {
   return <>
     <section className="trust-hero">
       <p className="eyebrow">DATA SECURITY AND PRIVACY</p>
-      <h1>What we hold, why, for how long, and who can see it.</h1>
-      <p className="trust-intro">Written for the people who review vendors: IT, security, legal and data protection. This page describes the controls in place, the data we hold, what we do not collect, and how operator reviews are handled.</p>
+      <h1>What we hold, and who can see it.</h1>
+      <p className="trust-intro">For IT, security, legal and data-protection reviewers. Controls, data held, exclusions and review handling.</p>
       <JumpLinks links={[['#glance', 'At a glance'], ['#data', 'What we hold'], ['#codes', 'Card codes'], ['#access', 'Access'], ['#retention', 'Retention'], ['#hosting', 'Hosting'], ['#status', 'Review'], ['#faq', 'Questions']]} />
     </section>
 
@@ -321,7 +321,7 @@ export function SecurityPage() {
           <thead><tr><th scope="col">Provider</th><th scope="col">Job</th><th scope="col">Region</th><th scope="col">What passes through it</th></tr></thead>
           <tbody>
             <tr><th scope="row">HostEurope</th><td>Serves the website and the API, and holds the PostgreSQL 16 database, on Ubuntu</td><td>European Union</td><td>Stay records, messages, and staff sign-in</td></tr>
-            <tr><th scope="row">Email provider</th><td>Delivery of configured notifications</td><td>See the deployment agreement</td><td>Notification content and recipient details</td></tr>
+            <tr><th scope="row">Host Europe mailbox</th><td>Default SMTP delivery for verification, desk notices and admin alerts</td><td>European Union</td><td>Notification content and recipient details</td></tr>
           </tbody>
         </table>
       </div>

@@ -95,7 +95,7 @@ if (/Open the interactive product walkthrough|EXPLORE THE WORKFLOWS/.test(client
 if (!clientBundles.includes('Tisonik lives inside the app guests already use')) fail('executive walkthrough is missing the host-app Tisonik entry')
 if (!clientBundles.includes('Management sees experience, recovery and attributed revenue together')) fail('executive walkthrough is missing the management experience')
 if (!clientBundles.includes('The privacy gateway aggregates before anything reaches us')) fail('executive walkthrough is missing the privacy-safe connector model')
-if (!clientBundles.includes('Live event feedback reaches leaders while they can still act')) fail('executive walkthrough is missing structured live-event feedback')
+if (!clientBundles.includes('Live event feedback reaches leaders in time')) fail('executive walkthrough is missing structured live-event feedback')
 if (!clientBundles.includes('Confirmed attributed revenue')) fail('executive walkthrough is missing revenue attribution')
 if (!clientBundles.includes('Did someone make your day today?')) fail('executive walkthrough is missing the passive-guest recognition prompt')
 if (!clientBundles.includes('Frequently asked questions about Tisonik')) fail('site is missing the public FAQ')

@@ -4,6 +4,8 @@ import { z } from 'zod'
 import { isSameSiteRequest } from './http.mjs'
 import { clientKey, overLimit } from './rate-limit.mjs'
 import { loadMemberships } from './portal-data.mjs'
+import { notifyAdmin } from './admin-alert.mjs'
+import { sendMail } from './mail.mjs'
 
 const scryptAsync = promisify(scrypt)
 const SCRYPT_N = 16384
@@ -20,6 +22,55 @@ const credentialsSchema = z.object({
   email: z.string().trim().email().max(254),
   password: z.string().min(1).max(200),
 }).strict()
+
+const registerSchema = z.object({
+  email: z.string().trim().email().max(254),
+  password: z.string().min(12).max(200),
+  name: z.string().trim().min(2).max(120),
+}).strict()
+
+const verifySchema = z.object({
+  email: z.string().trim().email().max(254).optional(),
+  code: z.string().trim().regex(/^\d{6}$/).optional(),
+  token: z.string().trim().min(20).max(200).optional(),
+}).strict()
+
+const VERIFICATION_MS = 24 * 60 * 60 * 1000
+const publicOrigin = () => String(process.env.TISONIK_PUBLIC_ORIGIN || 'https://tisonik.com').replace(/\/$/, '')
+
+export function hashVerificationSecret(value) {
+  return createHash('sha256').update(String(value)).digest('hex')
+}
+
+export function createVerificationChallenge() {
+  const token = randomBytes(32).toString('base64url')
+  const code = String(randomBytes(4).readUInt32BE(0) % 1_000_000).padStart(6, '0')
+  return {
+    token,
+    code,
+    tokenHash: hashVerificationSecret(token),
+    codeHash: hashVerificationSecret(code),
+    expiresAt: new Date(Date.now() + VERIFICATION_MS).toISOString(),
+  }
+}
+
+async function sendVerificationEmail(user, challenge) {
+  const link = `${publicOrigin()}/portal/?verify=${encodeURIComponent(challenge.token)}`
+  await sendMail({
+    to: user.email,
+    subject: 'Verify your Tisonik account',
+    text: [
+      `Hello ${user.display_name || user.email},`,
+      '',
+      'Confirm this email to activate your Tisonik account.',
+      `Open this link: ${link}`,
+      `Or enter this 6-digit code: ${challenge.code}`,
+      '',
+      'The link and code expire in 24 hours.',
+    ].join('\n'),
+    logScope: 'account-verification-delivery-failed',
+  })
+}
 
 export async function hashPassword(password) {
   const salt = randomBytes(16)
@@ -93,9 +144,10 @@ export async function readPortalUser(database, request) {
     await database.from('portal_sessions').delete().eq('token_hash', tokenHash)
     return null
   }
-  const { data: user, error: userError } = await database.from('users').select('id, email').eq('id', session.user_id).maybeSingle()
+  const { data: user, error: userError } = await database.from('users').select('id, email, email_verified_at').eq('id', session.user_id).maybeSingle()
   if (userError) throw userError
-  return user || null
+  if (!user?.email_verified_at) return null
+  return { id: user.id, email: user.email }
 }
 
 export async function performLogin(database, request, body) {
@@ -109,10 +161,11 @@ export async function performLogin(database, request, body) {
   if (await overLimit(database, emailBucket, 900, 8) || await overLimit(database, `portal-login-ip:${clientKey(request)}`, 900, 40)) {
     return { status: 429, body: { error: 'too_many_attempts' } }
   }
-  const { data: user, error } = await database.from('users').select('id, email, password_hash').eq('email', email).maybeSingle()
+  const { data: user, error } = await database.from('users').select('id, email, password_hash, email_verified_at, display_name').eq('email', email).maybeSingle()
   if (error) throw error
   const accepted = await verifyPassword(parsed.data.password, user?.password_hash || DUMMY_PASSWORD_HASH)
   if (!user || !accepted) return { status: 401, body: { error: 'invalid_credentials' } }
+  if (!user.email_verified_at) return { status: 403, body: { error: 'email_unverified' } }
   const token = randomBytes(32).toString('base64url')
   const expiresAt = new Date(Date.now() + PORTAL_SESSION_MS).toISOString()
   const { error: insertError } = await database.from('portal_sessions').insert({
@@ -142,6 +195,111 @@ export async function performLogout(database, request) {
     body: { authenticated: false },
     cookie: portalSessionCookie('', { maxAge: 0, secure: requestIsSecure(request) }),
   }
+}
+
+export async function performRegister(database, request, body) {
+  if (!isSameSiteRequest(request)) return { status: 403, body: { error: 'origin_not_allowed' } }
+  const parsed = registerSchema.safeParse(body)
+  if (!parsed.success) return { status: 400, body: { error: 'invalid_request' } }
+  if (!/[A-Za-z]/.test(parsed.data.password) || !/\d/.test(parsed.data.password)) {
+    return { status: 400, body: { error: 'invalid_request' } }
+  }
+  const email = parsed.data.email.toLowerCase()
+  if (await overLimit(database, `portal-register:${clientKey(request)}`, 900, 8)) {
+    return { status: 429, body: { error: 'too_many_attempts' } }
+  }
+  const { data: existing, error: existingError } = await database.from('users').select('id, email_verified_at').eq('email', email).maybeSingle()
+  if (existingError) throw existingError
+  if (existing?.email_verified_at) return { status: 409, body: { error: 'account_exists' } }
+
+  const challenge = createVerificationChallenge()
+  const passwordHash = await hashPassword(parsed.data.password)
+  const record = {
+    email,
+    password_hash: passwordHash,
+    display_name: parsed.data.name,
+    email_verified_at: null,
+    verification_token_hash: challenge.tokenHash,
+    verification_code_hash: challenge.codeHash,
+    verification_expires_at: challenge.expiresAt,
+  }
+  let userId = existing?.id
+  if (existing) {
+    const { error } = await database.from('users').update(record).eq('id', existing.id)
+    if (error) throw error
+  } else {
+    const { data, error } = await database.from('users').insert(record).select('id').single()
+    if (error) throw error
+    userId = data.id
+  }
+
+  void sendVerificationEmail({ email, display_name: parsed.data.name }, challenge)
+  notifyAdmin({
+    eventType: 'Registration',
+    userName: parsed.data.name,
+    userEmail: email,
+    timestamp: new Date().toISOString(),
+    details: `Account id: ${userId}\nStatus: pending email verification`,
+    actionTaken: 'Account created inactive. Verification email queued.',
+  })
+  return { status: 201, body: { pendingVerification: true } }
+}
+
+export async function performVerify(database, request, body) {
+  if (request.method !== 'GET' && !isSameSiteRequest(request)) return { status: 403, body: { error: 'origin_not_allowed' } }
+  const source = request.method === 'GET' ? { token: String(request.query?.token || request.query?.verify || '') } : body
+  const parsed = verifySchema.safeParse(source)
+  if (!parsed.success) return { status: 400, body: { error: 'invalid_request' } }
+  if (await overLimit(database, `portal-verify:${clientKey(request)}`, 900, 20)) {
+    return { status: 429, body: { error: 'too_many_attempts' } }
+  }
+
+  let user = null
+  if (parsed.data.token) {
+    const { data, error } = await database.from('users').select('id, email, display_name, email_verified_at, verification_token_hash, verification_expires_at').eq('verification_token_hash', hashVerificationSecret(parsed.data.token)).maybeSingle()
+    if (error) throw error
+    user = data
+  } else if (parsed.data.email && parsed.data.code) {
+    const { data, error } = await database.from('users').select('id, email, display_name, email_verified_at, verification_code_hash, verification_expires_at').eq('email', parsed.data.email.toLowerCase()).maybeSingle()
+    if (error) throw error
+    if (data?.verification_code_hash === hashVerificationSecret(parsed.data.code)) user = data
+  }
+  if (!user) return { status: 400, body: { error: 'invalid_verification' } }
+  if (user.email_verified_at) return { status: 200, body: { verified: true } }
+  if (!Number.isFinite(Date.parse(user.verification_expires_at)) || Date.parse(user.verification_expires_at) <= Date.now()) {
+    return { status: 400, body: { error: 'verification_expired' } }
+  }
+  const { error: updateError } = await database.from('users').update({
+    email_verified_at: new Date().toISOString(),
+    verification_token_hash: null,
+    verification_code_hash: null,
+    verification_expires_at: null,
+  }).eq('id', user.id)
+  if (updateError) throw updateError
+  return { status: 200, body: { verified: true } }
+}
+
+export async function performResendVerification(database, request, body) {
+  if (!isSameSiteRequest(request)) return { status: 403, body: { error: 'origin_not_allowed' } }
+  const parsed = credentialsSchema.pick({ email: true }).safeParse({ email: body?.email })
+  if (!parsed.success) return { status: 400, body: { error: 'invalid_request' } }
+  const email = parsed.data.email.toLowerCase()
+  if (await overLimit(database, `portal-resend:${clientKey(request)}`, 900, 6)) {
+    return { status: 429, body: { error: 'too_many_attempts' } }
+  }
+  const { data: user, error } = await database.from('users').select('id, email, display_name, email_verified_at').eq('email', email).maybeSingle()
+  if (error) throw error
+  if (user && !user.email_verified_at) {
+    const challenge = createVerificationChallenge()
+    const { error: updateError } = await database.from('users').update({
+      verification_token_hash: challenge.tokenHash,
+      verification_code_hash: challenge.codeHash,
+      verification_expires_at: challenge.expiresAt,
+    }).eq('id', user.id)
+    if (updateError) throw updateError
+    void sendVerificationEmail(user, challenge)
+  }
+  return { status: 200, body: { pendingVerification: true } }
 }
 
 export async function currentSession(database, request) {

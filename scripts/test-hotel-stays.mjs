@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 process.env.STAY_CODE_PEPPER = 'p'.repeat(40)
 process.env.STAY_LINK_SECRET = 'l'.repeat(40)
 delete process.env.RESEND_API_KEY
+delete process.env.MAIL_TRANSPORT
 
 const stays = await import('../api/_lib/stays.mjs')
 
@@ -312,8 +313,9 @@ assert.equal((await stays.submitToStay(database, stay, 'thank_you', { message: '
 stay.status = 'active'
 
 // Notifications: reception gets everything; the hotel director gets ratings only
+process.env.MAIL_TRANSPORT = 'resend'
 process.env.RESEND_API_KEY = 'test-key'
-process.env.TISONIK_ENQUIRY_FROM = 'Tisonik <notifications@example.test>'
+process.env.MAIL_FROM = 'noreply@tisonik.com'
 let sentMail = []
 globalThis.fetch = async (_url, options) => { sentMail.push(JSON.parse(options.body)); return { ok: true } }
 const mailStay = { tenant_id: tenant, booking_ref: 'BK-1001', room: '204', guest_label: 'Sam', valid_from: '2026-11-10', valid_to: '2026-11-14' }
@@ -353,8 +355,9 @@ assert.equal((await stays.notifyHotel(database, mailStay, 'private', { message: 
 assert.equal(sentMail.length, 0, 'no recipients, no email')
 database.tables.hotel_stay_settings[0].manager_email = 'director@hotel.example'
 globalThis.fetch = async () => { throw new Error('mail provider down') }
-assert.deepEqual(await stays.notifyHotel(database, mailStay, 'private', { message: 'Provider down.' }, 'ref-6'), { sent: false }, 'a mail failure never throws')
+assert.equal((await stays.notifyHotel(database, mailStay, 'private', { message: 'Provider down.' }, 'ref-6')).sent, false, 'a mail failure never throws')
 delete process.env.RESEND_API_KEY
+delete process.env.MAIL_TRANSPORT
 database.tables.hotel_stay_settings[0].reception_email = 'reception@hotel.example'
 
 // Rate limiting: wrong codes are counted per hotel, UNIKMO calls per hotel, guest endpoints per client

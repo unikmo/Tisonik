@@ -225,8 +225,9 @@ ok(await connectAction(database, hotelStay, 'pulse.submit', { department: 'spa_p
 no(await connectAction(database, ann, 'pulse.submit', { department: 'dining', score: 7 }, new Date('2026-11-20T10:00:00Z')), 409, 'not_open_for_this_stay')
 
 // Desk email: a low pulse is flagged, a high one is not sent, reports and recognition are labelled.
+process.env.MAIL_TRANSPORT = 'resend'
 process.env.RESEND_API_KEY = 're_test'
-process.env.TISONIK_ENQUIRY_FROM = 'Tisonik <noreply@tisonik.test>'
+process.env.MAIL_FROM = 'noreply@tisonik.com'
 const mails = []
 globalThis.fetch = async (_url, init) => { mails.push(JSON.parse(init.body)); return { ok: true } }
 database.tables.hotel_stay_settings[0].reception_email = 'desk@ship.test'

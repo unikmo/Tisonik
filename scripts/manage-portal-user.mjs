@@ -80,11 +80,17 @@ async function upsertUser(database, address, nextPassword) {
     return data.id
   }
   const passwordHash = await hashPassword(nextPassword)
+  const { data: existing, error: existingError } = await database.from('users').select('id, email_verified_at').eq('email', address).maybeSingle()
+  if (existingError) throw existingError
   const { data, error } = await database.from('users').upsert({
     email: address,
     password_hash: passwordHash,
+    ...(existing?.email_verified_at ? {} : { email_verified_at: null }),
   }, { onConflict: 'email' }).select('id').single()
   if (error) throw error
+  if (!existing?.email_verified_at) {
+    console.log(`portal user pending verification ${address}`)
+  }
   return data.id
 }
 

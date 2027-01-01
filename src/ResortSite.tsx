@@ -332,7 +332,7 @@ const ResortPillar = () => (
       <section className="resort-integration resort-journey" aria-labelledby="resort-journey-title">
         <div>
           <p className="eyebrow">THE COMPLETE JOURNEY</p>
-          <h2 id="resort-journey-title">One connected guest journey. Two complementary products.</h2>
+          <h2 id="resort-journey-title">One guest journey. Two products.</h2>
         </div>
         <div className="resort-integration-grid">
           <article><span>ARRIVAL</span><strong>A welcome in the room</strong><p>A UNIKMO card can be placed in the room. Scanning it opens a personal welcome.</p></article>
@@ -358,14 +358,14 @@ const ResortPillar = () => (
 
       <section className="resort-related-pages">
         <p className="eyebrow">EXPLORE THE RESORT PLATFORM</p>
-        <h2>Go deeper on the job you need to solve.</h2>
+        <h2>Go deeper on the job you need.</h2>
         <div className="resort-related-grid">
           <a href="/resort-guest-engagement-software/"><strong>Guest engagement</strong><span>Discovery and participation across the stay.</span></a>
           <a href="/hotel-service-recovery-software/"><strong>Service recovery</strong><span>Act on friction before the guest leaves.</span></a>
           <a href="/hotel-guest-rating-software/"><strong>In-stay ratings</strong><span>One tap per area, private to the hotel team.</span></a>
           <a href="/resort-experience-discovery/"><strong>Experience discovery</strong><span>Make included value easier to find.</span></a>
           <a href="/resort-upselling-software/"><strong>Premium discovery</strong><span>Relevant extras without catalogue overload.</span></a>
-          <a href="/hotel-ancillary-revenue-software/"><strong>Ancillary revenue</strong><span>Surface more bookable moments while commerce stays with the resort.</span></a>
+          <a href="/hotel-ancillary-revenue-software/"><strong>Ancillary revenue</strong><span>More bookable moments. Commerce stays with the resort.</span></a>
         </div>
       </section>
 
@@ -384,7 +384,7 @@ const ResortLiveDemo = () => {
       <section className="resort-route-hero">
         <p className="eyebrow">INTERACTIVE RESORT DEMO</p>
         <h1>See Tisonik through the guest&apos;s eyes.</h1>
-        <p>Follow a simple three-step story: the guest journey, the in-stay rating and the resort-team response. This demo uses example property content so you can try the journey.</p>
+        <p>Try the guest journey, in-stay rating and team response with example property content.</p>
       </section>
 
       <section className="resort-demo-shell">
@@ -397,7 +397,7 @@ const ResortLiveDemo = () => {
           <aside>
             <p className="eyebrow">AZURE BAY · DEMO PROPERTY</p>
             <h2>Day 3 of 7</h2>
-            <p>Included value comes first. Relevant paid experiences appear naturally in the same journey. The guest can then rate the stay before departure, giving the hotel time to respond while the guest is still there.</p>
+            <p>Included value comes first. Paid experiences appear in the same journey. Guests can rate before departure.</p>
           </aside>
           <div className="resort-demo-canvas">
             {mode === 'guest' && <div className="demo-guest-phone">
@@ -488,7 +488,7 @@ const ResortPilot = () => (
         <div>
           <p className="eyebrow">ONE PROPERTY. DEFINED OUTCOMES.</p>
           <h1>Pilot Tisonik without betting the estate.</h1>
-          <p>Start with selected guest journeys, a defined integration boundary and success measures agreed before launch.</p>
+          <p>Start with selected journeys, a defined integration boundary and agreed success measures.</p>
           <div className="resort-pilot-checks">
             <span>Discovery &amp; participation</span>
             <span>In-stay ratings &amp; recovery</span>
@@ -510,7 +510,7 @@ const ResortPilot = () => (
         <div>
           <p className="eyebrow">BOOK A LIVE DEMO / DISCUSS A PILOT</p>
           <h2>Tell us about the property.</h2>
-          <p>We will use this context to make the conversation specific rather than giving you a generic software tour.</p>
+          <p>Share enough context for a specific conversation.</p>
           <a href={liveDemoHref}>Prefer self-serve first? Open the live demo <Arrow /></a>
         </div>
         <ResortPilotForm />
@@ -531,13 +531,13 @@ const seoPages: Record<Exclude<ResortPageKey, 'pillar' | 'demo' | 'pilot'>, {
   'guest-engagement': {
     eyebrow: 'RESORT GUEST ENGAGEMENT SOFTWARE',
     title: 'Make the resort easier to experience.',
-    intro: 'Tisonik connects discovery, participation, in-stay ratings, service recovery, recognition and ancillary-revenue discovery in one resort-focused experience layer.',
+    intro: 'Discovery, ratings, recovery, recognition and paid experiences in one resort layer.',
     image: resortImages.hero,
     alt: 'Guests enjoying a resort pool',
     points: [
       { title: 'Discover what is included', body: 'Surface dining, activities, entertainment and wellness at useful moments.' },
-      { title: 'Capture the stay while it is happening', body: 'Short in-stay ratings give the resort time to respond before departure.' },
-      { title: 'Connect guest value and commercial value', body: 'Relevant paid experiences appear without turning the stay into an advertising feed.' },
+      { title: 'Capture the stay while it is happening', body: 'In-stay ratings give the team time to respond.' },
+      { title: 'Connect guest value and commercial value', body: 'Paid experiences appear without an advertising feed.' },
     ],
   },
   'service-recovery': {
@@ -547,15 +547,15 @@ const seoPages: Record<Exclude<ResortPageKey, 'pillar' | 'demo' | 'pilot'>, {
     image: resortImages.staff,
     alt: 'Guest-service team member assisting at a hotel reception',
     points: [
-      { title: 'Capture early', body: 'Give the guest an easy route to signal friction while the team still has time to act.' },
-      { title: 'Route and acknowledge', body: 'Send the issue to the right operational owner and make the response visible.' },
-      { title: 'Resolve and follow up', body: 'Close the loop before checkout whenever the resort still has time to act.' },
+      { title: 'Capture early', body: 'Guests can signal friction while the team can still act.' },
+      { title: 'Route and acknowledge', body: 'The issue goes to the operational owner.' },
+      { title: 'Resolve and follow up', body: 'Close the loop before checkout.' },
     ],
   },
   'upselling': {
     eyebrow: 'RESORT UPSELLING SOFTWARE',
-    title: 'Surface the right premium experience—not another catalogue.',
-    intro: 'Tisonik uses context around the stay to make relevant extras easier to discover while the resort keeps control of commerce.',
+    title: 'Surface the right premium experience.',
+    intro: 'Relevant extras appear in stay context. The resort keeps commerce.',
     image: resortImages.spa,
     alt: 'Guest receiving a spa treatment',
     points: [
@@ -566,20 +566,20 @@ const seoPages: Record<Exclude<ResortPageKey, 'pillar' | 'demo' | 'pilot'>, {
   },
   'ancillary': {
     eyebrow: 'HOTEL ANCILLARY REVENUE SOFTWARE',
-    title: 'Show more of the stay’s revenue opportunity.',
-    intro: 'Spa, speciality dining, excursions, transfers, cabanas, watersports and celebrations can all become relevant bookable moments inside the guest journey.',
+    title: 'Show more of the stay’s revenue.',
+    intro: 'Spa, dining, excursions, transfers, cabanas and celebrations become bookable stay moments.',
     image: resortImages.dining,
     alt: 'Couple dining by the ocean at a tropical resort',
     points: [
-      { title: 'More than one upsell', body: 'Surface different paid experiences across the day and across the stay instead of relying on one generic offer.' },
-      { title: 'Context before offer', body: 'Make the opportunity feel useful to the guest by matching timing and resort context.' },
+      { title: 'More than one upsell', body: 'Different paid experiences across the day, not one generic offer.' },
+      { title: 'Context before offer', body: 'Match timing and resort context.' },
       { title: 'Keep the transaction stack', body: 'Inventory, pricing, checkout, payment and fulfilment remain with the resort.' },
     ],
   },
   'experience-discovery': {
     eyebrow: 'RESORT EXPERIENCE DISCOVERY',
     title: 'Make prepaid value impossible to miss.',
-    intro: 'Guests have already paid for much of the resort experience. Tisonik helps them see more of what is available today.',
+    intro: 'Guests already paid for much of the stay. Help them see what is available today.',
     image: resortImages.pool,
     alt: 'Guest swimming in a landscaped resort pool',
     points: [
@@ -591,12 +591,12 @@ const seoPages: Record<Exclude<ResortPageKey, 'pillar' | 'demo' | 'pilot'>, {
   'ratings': {
     eyebrow: 'HOTEL GUEST RATING SOFTWARE',
     title: 'One tap per area, while the guest is still there.',
-    intro: 'Guests rate their day from Poor to Superb, one tap per area. A low score is emailed to the desk address you set, so it can be put right before the guest leaves.',
+    intro: 'Guests rate each area from Poor to Superb. A low score reaches the desk while they are still here.',
     image: resortImages.sunset,
     alt: 'Couple enjoying a resort pool at sunset',
     points: [
       { title: 'One tap, not a survey', body: 'Reception, room, dining, spa and pool, bar and lounge. Guests rate only what they used, from Poor to Superb.' },
-      { title: 'Low scores go to the desk', body: 'A Poor or Fair score is emailed to the desk address you set and the guest is thanked. Staff can put it right while the guest is still on property.' },
+      { title: 'Low scores go to the desk', body: 'A Poor or Fair score is emailed to the desk. Staff can act while the guest is still here.' },
       { title: 'Before they leave', body: 'A short rating before departure asks five questions and one optional comment. It goes to the manager.' },
       { title: 'Private to the hotel team', body: 'Ratings go to the property’s team. Tisonik does not publish them.' },
     ],

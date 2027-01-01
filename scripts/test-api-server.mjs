@@ -25,6 +25,9 @@ const expectedRoutes = [
   '/api/pilot-requests',
   '/api/portal/auth/login',
   '/api/portal/auth/logout',
+  '/api/portal/auth/register',
+  '/api/portal/auth/resend',
+  '/api/portal/auth/verify',
   '/api/portal/configuration',
   '/api/portal/overview',
   '/api/portal/session',
@@ -157,12 +160,21 @@ for (const line of envExample.split(/\r?\n/)) {
   if (!line || line.startsWith('#')) continue
   const match = line.match(/^([A-Z0-9_]+)=(.*)$/)
   assert.ok(match, `env example line is not an assignment: ${line}`)
-  if (match[1] !== 'TISONIK_PUBLIC_ORIGIN') assert.equal(match[2], '', match[1])
-  else assert.equal(match[2], 'https://tisonik.com')
+  const documented = {
+    TISONIK_PUBLIC_ORIGIN: 'https://tisonik.com',
+    MAIL_TRANSPORT: 'smtp',
+    SMTP_HOST: 'mail.tisonik.com',
+    SMTP_PORT: '465',
+    MAIL_FROM: 'noreply@tisonik.com',
+    MAIL_FROM_NAME: 'Tisonik',
+    ADMIN_NOTIFY_EMAIL: 'mbanwie@gmail.com',
+  }
+  if (match[1] in documented) assert.equal(match[2], documented[match[1]], match[1])
+  else assert.equal(match[2], '', match[1])
 }
 
 const childEnv = { ...process.env, HOST: '127.0.0.1', PORT: '0' }
-for (const key of ['DATABASE_URL', 'PORTAL_SESSION_SECRET', 'UNIKMO_API_SECRET', 'CRON_SECRET', 'RESEND_API_KEY', 'TISONIK_SMTP_HOST', 'TISONIK_SMTP_USER', 'TISONIK_SMTP_PASSWORD', 'TISONIK_ENQUIRY_FROM']) delete childEnv[key]
+for (const key of ['DATABASE_URL', 'PORTAL_SESSION_SECRET', 'UNIKMO_API_SECRET', 'CRON_SECRET', 'RESEND_API_KEY', 'MAILGUN_API_KEY', 'MAILGUN_DOMAIN', 'SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD', 'MAIL_FROM', 'ADMIN_NOTIFY_EMAIL', 'TISONIK_SMTP_HOST', 'TISONIK_SMTP_USER', 'TISONIK_SMTP_PASSWORD', 'TISONIK_ENQUIRY_FROM']) delete childEnv[key]
 const child = spawn(process.execPath, [path.join(root, 'server/api-server.mjs')], {
   cwd: root,
   env: childEnv,

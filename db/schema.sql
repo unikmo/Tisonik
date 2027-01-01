@@ -45,6 +45,11 @@ create table if not exists public.users (
   id uuid primary key default gen_random_uuid(),
   email text unique not null,
   password_hash text not null,
+  display_name text,
+  email_verified_at timestamptz,
+  verification_token_hash text,
+  verification_code_hash text,
+  verification_expires_at timestamptz,
   created_at timestamptz not null default now(),
   constraint users_email_check check (
     email = lower(email)
@@ -486,7 +491,28 @@ grant execute on function public.stay_rate_limit_hit(text, integer, integer) to 
 grant execute on function public.stay_rate_limit_blocked(text, integer, integer) to current_user;
 grant execute on function public.purge_expired_hotel_stays(integer) to current_user;
 
-comment on table public.users is 'Portal staff accounts. Passwords are scrypt hashes. The browser never queries this table.';
+do $$
+begin
+  if not exists (
+    select 1 from information_schema.columns
+    where table_schema = 'public' and table_name = 'users' and column_name = 'email_verified_at'
+  ) then
+    alter table public.users add column display_name text;
+    alter table public.users add column email_verified_at timestamptz;
+    alter table public.users add column verification_token_hash text;
+    alter table public.users add column verification_code_hash text;
+    alter table public.users add column verification_expires_at timestamptz;
+    update public.users set email_verified_at = created_at where email_verified_at is null;
+  end if;
+end $$;
+
+alter table public.users add column if not exists display_name text;
+alter table public.users add column if not exists email_verified_at timestamptz;
+alter table public.users add column if not exists verification_token_hash text;
+alter table public.users add column if not exists verification_code_hash text;
+alter table public.users add column if not exists verification_expires_at timestamptz;
+
+comment on table public.users is 'Portal staff accounts. Passwords are scrypt hashes. The browser never queries this table. Accounts stay inactive until email_verified_at is set.';
 comment on table public.portal_sessions is 'Hashed portal session tokens. The cookie value is never stored.';
 comment on table public.hotel_stays is 'Per-stay hotel or ship data. Card codes are stored only as a keyed hash.';
 comment on table public.aggregate_reports is 'Privacy-gateway output only. Reporting groups below 20 are rejected.';

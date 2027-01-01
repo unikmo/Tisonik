@@ -36,7 +36,8 @@ Run `node scripts/generate-stay-secrets.mjs`, then set in `/etc/tisonik/api.env`
 | `STAY_LINK_SECRET` | 32+ characters. (`TISONIK_GUEST_SESSION_SECRET` is accepted as an alias.) |
 | `UNIKMO_API_SECRET` | 32+ characters. Same value goes into UNIKMO as `TISONIK_API_SECRET`. |
 | `TISONIK_PUBLIC_ORIGIN` | `https://tisonik.com` (must be https). |
-| `RESEND_API_KEY`, `TISONIK_ENQUIRY_FROM` | For emailing reception (everything) and the hotel director (ratings only). Without them messages and ratings are stored and shown in the portal only. |
+| `MAIL_TRANSPORT`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` | Default SMTP on `mail.tisonik.com:465`, sender `noreply@tisonik.com`. Emails reception (everything) and the hotel director (ratings only). `MAIL_TRANSPORT=resend` or `mailgun` selects those optional transports. |
+| `ADMIN_NOTIFY_EMAIL` | Instant admin alerts. Documented default: `mbanwie@gmail.com`. |
 | `CRON_SECRET` | Already used by the enquiry cron; the `stays-purge` timer uses the same one. |
 | `DATABASE_URL` | Local PostgreSQL 16, for example `postgresql://tisonik@127.0.0.1:5432/tisonik`. |
 | `PORTAL_SESSION_SECRET` | At least 32 characters. Hashes portal session cookies. |

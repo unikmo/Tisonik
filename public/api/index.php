@@ -4,7 +4,7 @@ declare(strict_types=1);
 // Same-origin bridge to the authenticated VPS origin. Only the public routes
 // needed by this site are forwarded; admin and cron routes stay private.
 $path = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
-if (!is_string($path) || !preg_match('#^/api/(health|pilot-requests|v1/stays/(?:connect|exchange|logout|portal|session|submit))/?$#D', $path, $match)) {
+if (!is_string($path) || !preg_match('#^/api/(health|pilot-requests|v1/stays/(?:connect|exchange|logout|portal|session|submit)|portal/(?:session|overview|stays|configuration|auth/(?:login|logout|register|verify|resend)))/?$#D', $path, $match)) {
     http_response_code(404);
     exit;
 }
@@ -38,8 +38,15 @@ if (str_starts_with($match[1], 'v1/stays/')) {
     $authorization = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
     if (is_string($authorization) && preg_match('/^Bearer [A-Za-z0-9._-]{1,4000}$/D', $authorization)) $headers[] = 'Authorization: ' . $authorization;
 }
+if (str_starts_with($match[1], 'portal/')) {
+    $cookie = $_COOKIE['tsk_portal'] ?? '';
+    if (is_string($cookie) && preg_match('/^[A-Za-z0-9._-]{1,400}$/D', $cookie)) $headers[] = 'Cookie: tsk_portal=' . $cookie;
+}
 $url = 'https://api-origin.tisonik.com/api/' . $match[1];
 if ($match[1] === 'health' && ($_SERVER['QUERY_STRING'] ?? '') === 'deep=1') $url .= '?deep=1';
+if ($match[1] === 'portal/auth/verify' && is_string($_SERVER['QUERY_STRING'] ?? null) && preg_match('/^(?:token|verify)=[A-Za-z0-9._-]{20,200}$/D', $_SERVER['QUERY_STRING'])) {
+    $url .= '?' . $_SERVER['QUERY_STRING'];
+}
 if (!function_exists('curl_init')) {
     http_response_code(503);
     header('Content-Type: application/json; charset=utf-8');
