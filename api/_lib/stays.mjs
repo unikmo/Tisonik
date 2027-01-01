@@ -4,6 +4,7 @@ import { isBlocked, limits, overLimit } from './rate-limit.mjs'
 import { AFFIRMATIONS, AVATARS, INTERESTS, PLACES, REASONS, departmentsFor, featuresFor, nearbyFresh } from './stay-connect-config.mjs'
 import { recoveryPrompts, voyageSummary } from './stay-connect-extras.mjs'
 import { liveRatingsFor, offersFor } from './stay-offers.mjs'
+import { mailConfigured, sendMail } from './mail.mjs'
 
 export const TOKEN_LIFETIME_SECONDS = 15 * 60
 const SESSION_MAX_SECONDS = 30 * 86_400
@@ -406,7 +407,7 @@ export const LOW_SCORE = 6
 // Best-effort: an email failure never fails the guest's request.
 export async function notifyHotel(database, stay, kind, payload, submissionId) {
   if (!['private', 'feedback', 'thank_you', 'rating', 'report', 'recognition', 'pulse', 'recheck', 'offer'].includes(kind)) return { sent: false }
-  if (!process.env.RESEND_API_KEY || !process.env.TISONIK_ENQUIRY_FROM) return { sent: false }
+  if (!mailConfigured()) return { sent: false }
   try {
     const { data: settings } = await database.from('hotel_stay_settings').select('reception_email, manager_email, hotel_name, venue_type').eq('tenant_id', stay.tenant_id).maybeSingle()
     const wanted = kind === 'rating' ? [settings?.reception_email, settings?.manager_email] : [settings?.reception_email || settings?.manager_email]
@@ -439,13 +440,15 @@ export async function notifyHotel(database, stay, kind, payload, submissionId) {
       '',
       `Reference: ${submissionId}`,
     ]
-    const response = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: process.env.TISONIK_ENQUIRY_FROM, to, subject, text: lines.join('\n') }),
+    const delivery = await sendMail({
+      to,
+      subject,
+      text: lines.join('\n'),
+      logScope: 'hotel-notification-delivery-failed',
     })
-    return { sent: response.ok, recipients: to.length }
-  } catch {
+    return { sent: delivery.sent, recipients: to.length }
+  } catch (error) {
+    console.error('hotel-notification-failed', { category: String(error?.message || 'other').slice(0, 80) })
     return { sent: false }
   }
 }

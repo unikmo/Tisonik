@@ -23,9 +23,9 @@ assert.equal(DUMMY_PASSWORD_HASH.startsWith('scrypt$'), true)
 const seen = []
 const database = memoryDatabase({
   users: [
-    { id: adminId, email: 'admin@example.com', password_hash: passwordHash },
-    { id: viewerId, email: 'viewer@example.com', password_hash: passwordHash },
-    { id: analystId, email: 'analyst@example.com', password_hash: passwordHash },
+    { id: adminId, email: 'admin@example.com', password_hash: passwordHash, email_verified_at: '2026-01-01T00:00:00.000Z' },
+    { id: viewerId, email: 'viewer@example.com', password_hash: passwordHash, email_verified_at: '2026-01-01T00:00:00.000Z' },
+    { id: analystId, email: 'analyst@example.com', password_hash: passwordHash, email_verified_at: '2026-01-01T00:00:00.000Z' },
   ],
   tenants: [
     { id: tenantA, name: 'Harbor', minimum_reporting_group: 20 },
@@ -62,6 +62,12 @@ assert.equal(unknown.status, 401)
 assert.equal(unknown.body.error, 'invalid_credentials')
 const wrong = await performLogin(database, request(), { email: 'admin@example.com', password: 'not-the-password' })
 assert.equal(wrong.status, 401)
+assert.equal(database.tables.portal_sessions.length, 0)
+
+database.tables.users.push({ id: 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee', email: 'pending@example.com', password_hash: passwordHash, email_verified_at: null })
+const unverified = await performLogin(database, request(), { email: 'pending@example.com', password })
+assert.equal(unverified.status, 403)
+assert.equal(unverified.body.error, 'email_unverified')
 assert.equal(database.tables.portal_sessions.length, 0)
 
 const login = await performLogin(database, request({ 'x-forwarded-proto': 'https' }), { email: 'Admin@Example.com', password })

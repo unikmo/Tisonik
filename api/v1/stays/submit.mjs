@@ -3,6 +3,7 @@ import { allowPost, isSameSiteRequest, readJson, sendJson } from '../../_lib/htt
 import { clientKey, limits, overLimit } from '../../_lib/rate-limit.mjs'
 import { adminDatabase } from '../../_lib/database.mjs'
 import { guestToken, loadStay, notifyHotel, submitToStay } from '../../_lib/stays.mjs'
+import { notifyAdmin } from '../../_lib/admin-alert.mjs'
 
 const requestSchema = z.object({ token: z.string().max(400).optional(), kind: z.string().max(20), payload: z.record(z.string(), z.unknown()) }).strict()
 
@@ -18,7 +19,25 @@ export default async function handler(request, response) {
     if (!stay) return sendJson(response, 401, { error: 'link_expired' })
     const result = await submitToStay(database, stay, parsed.data.kind, parsed.data.payload)
     if (!result.ok) return sendJson(response, result.status, { error: result.error })
-    await notifyHotel(database, stay, parsed.data.kind, result.parsed, result.submissionId)
+    void notifyHotel(database, stay, parsed.data.kind, result.parsed, result.submissionId).catch(error => {
+      console.error('stay-hotel-notification-failed', { category: String(error?.message || 'other').slice(0, 80) })
+    })
+    if (parsed.data.kind === 'report') {
+      notifyAdmin({
+        eventType: 'Report',
+        userName: stay.guest_label || stay.booking_ref || 'Guest',
+        userEmail: 'not-provided',
+        timestamp: new Date().toISOString(),
+        details: [
+          `Booking: ${stay.booking_ref || 'not recorded'}`,
+          `Room: ${stay.room || 'not recorded'}`,
+          `About: ${result.parsed?.about || 'not recorded'}`,
+          `Message: ${result.parsed?.message || result.parsed?.comment || ''}`,
+          `Reference: ${result.submissionId}`,
+        ].join('\n'),
+        actionTaken: 'Guest report stored and routed to the property desk.',
+      })
+    }
     return sendJson(response, 201, { accepted: true })
   } catch (error) {
     if (error instanceof SyntaxError) return sendJson(response, 400, { error: 'invalid_json' })

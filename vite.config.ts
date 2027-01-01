@@ -59,8 +59,8 @@ const staticSeoFallback = () => ({
     const path = new URL(canonical, 'https://tisonik.com').pathname
     const details = fallbackDetails[path] || fallbackDetails['/']
     const isContactPage = path === '/pilot/' || path === '/resort-pilot/' || path === '/contact/'
-    const contactHeading = path === '/resort-pilot/' ? 'Book a live resort demo or discuss a one-property pilot' : path === '/contact/' ? 'Contact Tisonik' : 'Request a one-ship, 30-day pilot'
-    const contactBody = path === '/resort-pilot/' ? 'Tisonik is a guest-experience layer for premium hotels and resorts. Enable JavaScript to use our secure first-party enquiry form.' : path === '/contact/' ? 'Enable JavaScript to use the secure first-party Tisonik contact form.' : 'Proposed browser-first cabin and dining QR pilot; enable JavaScript to use the secure first-party enquiry form.'
+    const contactHeading = path === '/resort-pilot/' ? 'Book a resort demo or pilot' : path === '/contact/' ? 'Contact Tisonik' : 'Request a one-ship pilot'
+    const contactBody = path === '/resort-pilot/' ? 'Enable JavaScript to use the secure enquiry form.' : path === '/contact/' ? 'Enable JavaScript to use the secure contact form.' : 'Browser-first QR pilot. Enable JavaScript to use the enquiry form.'
     const contact = isContactPage ? `<section id="contact"><h2>${escapeHtml(contactHeading)}</h2><p>${escapeHtml(contactBody)}</p></section>` : ''
     const resortNav = '<a href="/hotels/">Hotels &amp; resorts</a> · <a href="/resort-live-demo/">Resort live demo</a> · <a href="/hotel-guest-rating-software/">In-stay ratings</a> · <a href="/hotel-ancillary-revenue-software/">Ancillary revenue</a> · <a href="/resort-pilot/#contact">Resort pilot</a> · <a href="/contact/">Contact</a>'
     const cruiseNav = '<a href="/">Tisonik</a> · <a href="/service-recovery/">Service recovery</a> · <a href="/crew-recognition/">Crew recognition</a> · <a href="/pilot/#contact">One-ship pilot</a> · <a href="/integration/">How it works</a> · <a href="/hotels/">Hotels &amp; resorts</a> · <a href="/contact/">Contact</a>'

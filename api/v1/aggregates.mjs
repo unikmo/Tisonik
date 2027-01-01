@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { authenticateConnector } from '../_lib/connector-auth.mjs'
+import { notifyAdmin } from '../_lib/admin-alert.mjs'
 import { allowPost, readJson, sendJson } from '../_lib/http.mjs'
 
 const metricKeys = [
@@ -96,6 +97,20 @@ export default async function handler(request, response) {
       throw metricError
     }
     await auth.database.from('connector_installations').update({ status: 'healthy', last_seen_at: new Date().toISOString() }).eq('id', auth.connector.id)
+    notifyAdmin({
+      eventType: 'Report',
+      userName: auth.connector.tenant_id || 'Connector',
+      userEmail: 'not-provided',
+      timestamp: report.generatedAt,
+      details: [
+        `External report: ${report.externalReportId}`,
+        `Period: ${report.periodStart} to ${report.periodEnd}`,
+        `Sailing: ${report.sailingRef || 'not provided'}`,
+        `Metrics: ${report.metrics.length}`,
+        `Reference: ${created.id}`,
+      ].join('\n'),
+      actionTaken: 'Aggregate report accepted.',
+    })
     return sendJson(response, 201, { accepted: true, reportId: created.id })
   } catch (error) {
     if (error instanceof SyntaxError) return sendJson(response, 400, { error: 'invalid_json' })

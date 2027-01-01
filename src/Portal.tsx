@@ -44,7 +44,8 @@ async function portalJson(path: string, init?: RequestInit) {
 
 export default function Portal() {
   const [ready, setReady] = useState(false), [unavailable, setUnavailable] = useState(false), [user, setUser] = useState<PortalUser | null>(null)
-  const [email, setEmail] = useState(''), [password, setPassword] = useState(''), [notice, setNotice] = useState(''), [error, setError] = useState('')
+  const [email, setEmail] = useState(''), [password, setPassword] = useState(''), [name, setName] = useState(''), [code, setCode] = useState(''), [notice, setNotice] = useState(''), [error, setError] = useState('')
+  const [mode, setMode] = useState<'signin' | 'register' | 'verify'>('signin')
   const [memberships, setMemberships] = useState<Membership[]>([]), [reports, setReports] = useState<Report[]>([]), [metrics, setMetrics] = useState<Metric[]>([]), [enquiries, setEnquiries] = useState<Enquiry[]>([])
   const [configuration, setConfiguration] = useState<ProductConfiguration | null>(null), [saving, setSaving] = useState(false)
 
@@ -81,6 +82,14 @@ export default function Portal() {
           if (cancelled) return
           if (overview.ok) applyOverview(overview.body)
           else setError('The workspace could not be loaded.')
+        } else {
+          const token = new URLSearchParams(window.location.search).get('verify')
+          if (token) {
+            const verified = await portalJson(`/api/portal/auth/verify?token=${encodeURIComponent(token)}`)
+            if (cancelled) return
+            setMode('verify')
+            setNotice(verified.ok ? 'Email verified. Sign in to open the workspace.' : 'That verification link is invalid or expired.')
+          }
         }
       } catch {
         if (!cancelled) setUnavailable(true)
@@ -98,6 +107,11 @@ export default function Portal() {
     setError('')
     const result = await portalJson('/api/portal/auth/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password }) })
     if (!result.ok) {
+      if (result.body.error === 'email_unverified') {
+        setMode('verify')
+        setNotice('Verify your email before this account can sign in.')
+        return
+      }
       setNotice(result.status === 429 ? 'Too many attempts. Wait a few minutes and try again.' : 'Those details were not accepted.')
       return
     }
@@ -128,10 +142,41 @@ export default function Portal() {
   }
   if (!ready) return <main className="portal-shell"><section className="portal-login"><h1>Checking your session.</h1></section></main>
   if (unavailable) return <main className="portal-shell"><section className="portal-login"><h1>Portal configuration is being completed.</h1><p>No operational data is exposed.</p></section></main>
-  if (!user) return <main className="portal-shell"><section className="portal-login"><a href="/" className="portal-brand">Tisonik</a><p className="portal-kicker">SECURE OPERATIONS PORTAL</p><h1>Sign in to your authorised workspace.</h1><p>Use the work email and password issued for this workspace. Passenger data is not held here.</p><form onSubmit={signIn}><label>Work email<input required type="email" autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} placeholder="name@cruiseline.com" /></label><label>Password<input required type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} /></label><button>Sign in</button></form>{notice && <p className="portal-status" role="status">{notice}</p>}</section></main>
+  const register = async (event: FormEvent) => {
+    event.preventDefault()
+    setNotice('')
+    const result = await portalJson('/api/portal/auth/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, password, name }) })
+    if (!result.ok) {
+      setNotice(result.status === 429 ? 'Too many attempts. Wait a few minutes and try again.' : 'Those details were not accepted.')
+      return
+    }
+    setMode('verify')
+    setNotice('Check your email for a verification link or 6-digit code.')
+  }
+  const verify = async (event: FormEvent) => {
+    event.preventDefault()
+    setNotice('')
+    const result = await portalJson('/api/portal/auth/verify', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, code }) })
+    if (!result.ok) {
+      setNotice(result.status === 429 ? 'Too many attempts. Wait a few minutes and try again.' : 'That code is invalid or expired.')
+      return
+    }
+    setMode('signin')
+    setNotice('Email verified. Sign in to open the workspace.')
+  }
+  const resend = async () => {
+    const result = await portalJson('/api/portal/auth/resend', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email }) })
+    setNotice(result.ok ? 'If that account is waiting, a new code is on its way.' : 'The code could not be resent.')
+  }
+  if (!user) return <main className="portal-shell"><section className="portal-login"><a href="/" className="portal-brand">Tisonik</a><p className="portal-kicker">SECURE OPERATIONS PORTAL</p><h1>{mode === 'register' ? 'Create a workspace account.' : mode === 'verify' ? 'Verify your email.' : 'Sign in to your authorised workspace.'}</h1><p>{mode === 'verify' ? 'Use the one-click link or the 6-digit code. The account stays inactive until then.' : 'Use a work email and password. Passenger data is not held here.'}</p>
+    {mode === 'signin' && <form onSubmit={signIn}><label>Work email<input required type="email" autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} placeholder="name@cruiseline.com" /></label><label>Password<input required type="password" autoComplete="current-password" value={password} onChange={event => setPassword(event.target.value)} /></label><button>Sign in</button></form>}
+    {mode === 'register' && <form onSubmit={register}><label>Name<input required value={name} onChange={event => setName(event.target.value)} autoComplete="name" /></label><label>Work email<input required type="email" autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} /></label><label>Password<input required type="password" autoComplete="new-password" minLength={12} value={password} onChange={event => setPassword(event.target.value)} /></label><button>Create account</button></form>}
+    {mode === 'verify' && <form onSubmit={verify}><label>Work email<input required type="email" autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} /></label><label>6-digit code<input required inputMode="numeric" pattern="[0-9]{6}" maxLength={6} value={code} onChange={event => setCode(event.target.value)} /></label><button>Verify email</button></form>}
+    <p className="portal-status">{mode !== 'register' && <button type="button" onClick={() => { setMode('register'); setNotice('') }}>Create account</button>} {mode !== 'signin' && <button type="button" onClick={() => { setMode('signin'); setNotice('') }}>Sign in</button>} {mode === 'verify' && <button type="button" onClick={() => void resend()}>Resend code</button>}</p>
+    {notice && <p className="portal-status" role="status">{notice}</p>}</section></main>
   const admin = memberships.some(item => item.role === 'tisonik_admin')
   return <main className="portal-shell portal-authenticated"><header><div><a href="/" className="portal-brand">Tisonik</a><span>Aggregate operations portal</span></div><div><span>{user.email}</span><button onClick={() => void signOut()}>Sign out</button></div></header>
-    <section className="portal-heading"><p className="portal-kicker">PRIVACY-SAFE PERFORMANCE</p><h1>{memberships[0]?.tenants?.name || 'Authorised workspace'}</h1><p>Only thresholded aggregate KPIs and non-identifying health data are available. Passenger and crew source records remain with the cruise operator. Hotel stay records, for hotels that use them, are shown in the separate Hotel stays section below.</p></section>{error && <p className="portal-error">{error}</p>}
+    <section className="portal-heading"><p className="portal-kicker">PRIVACY-SAFE PERFORMANCE</p><h1>{memberships[0]?.tenants?.name || 'Authorised workspace'}</h1><p>Thresholded KPIs and health data only. Source records stay with the operator. Hotel stays appear below.</p></section>{error && <p className="portal-error">{error}</p>}
     <section className="portal-kpis">{Object.entries(labels).map(([k, l]) => <article key={k}><span>{l}</span><strong>{totals[k] ? `${totals[k].currency || ''}${totals[k].value.toLocaleString()}` : '—'}</strong><small>{reports.length ? `Latest accepted period · ${reports[0].period_end}` : 'Awaiting first report'}</small></article>)}</section>
     <section className="portal-panel"><h2>Accepted privacy-gateway reports</h2>{reports.length ? <div className="portal-table"><div><b>Period</b><b>Threshold</b><b>Gateway</b><b>Received</b></div>{reports.map(report => <div key={report.id}><span>{report.period_start} → {report.period_end}</span><span>≥ {report.minimum_group_applied}</span><span>{report.privacy_gateway_version}</span><span>{new Date(report.received_at).toLocaleDateString()}</span></div>)}</div> : <p className="portal-empty">No reports received. This is an empty production workspace—not demo data.</p>}</section>
     {configuration && memberships.some(item => item.role === 'tisonik_admin' || item.role === 'operator_admin') && <ConfigurationPanel value={configuration} onChange={setConfiguration} onSave={() => void saveConfiguration()} saving={saving} notice={notice} />}
